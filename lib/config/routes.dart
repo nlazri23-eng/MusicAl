@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import '../screens/guest/join_room_screen.dart';
+import '../screens/guest/guest_room_screen.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/auth/signup_screen.dart';
+import '../screens/room/room_screen.dart';
+import '../screens/room/music_queue_screen.dart';
+import '../screens/business/business_dashboard.dart';
+import '../screens/business/analytics_screen.dart';
+import '../screens/business/promotions_screen.dart';
+import '../screens/business/loyalty_manage_screen.dart';
+import '../screens/loyalty/loyalty_screen.dart';
+import '../screens/event/event_room_screen.dart';
+import '../screens/event/event_create_screen.dart';
+import '../screens/admin/admin_panel_screen.dart';
+
+class AppRoutes {
+  AppRoutes._();
+
+  static const String joinRoom = '/join';
+  static const String guestRoom = '/guest-room';
+  static const String login = '/login';
+  static const String signup = '/signup';
+  static const String room = '/room';
+  static const String musicQueue = '/music-queue';
+  static const String businessDashboard = '/business';
+  static const String analytics = '/analytics';
+  static const String promotions = '/promotions';
+  static const String loyaltyManage = '/loyalty-manage';
+  static const String loyalty = '/loyalty';
+  static const String eventRoom = '/event-room';
+  static const String eventCreate = '/event-create';
+  static const String adminPanel = '/admin';
+
+  static Map<String, WidgetBuilder> get routes => {
+        joinRoom: (_) => const JoinRoomScreen(),
+        guestRoom: (_) => const GuestRoomScreen(),
+        login: (_) => const LoginScreen(),
+        signup: (_) => const SignupScreen(),
+        room: (_) => const RoomScreen(),
+        musicQueue: (_) => const MusicQueueScreen(),
+        businessDashboard: (_) => const BusinessDashboard(),
+        analytics: (_) => const AnalyticsScreen(),
+        promotions: (_) => const PromotionsScreen(),
+        loyaltyManage: (_) => const LoyaltyManageScreen(),
+        loyalty: (_) => const LoyaltyScreen(),
+        eventRoom: (_) => const EventRoomScreen(),
+        eventCreate: (_) => const EventCreateScreen(),
+        adminPanel: (_) => const AdminPanelScreen(),
+      };
+}
