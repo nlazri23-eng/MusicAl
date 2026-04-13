@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../screens/home/home_screen.dart';
 import '../screens/guest/join_room_screen.dart';
 import '../screens/guest/guest_room_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -17,6 +18,7 @@ import '../screens/admin/admin_panel_screen.dart';
 class AppRoutes {
   AppRoutes._();
 
+  static const String home = '/home';
   static const String joinRoom = '/join';
   static const String guestRoom = '/guest-room';
   static const String login = '/login';
@@ -33,6 +35,7 @@ class AppRoutes {
   static const String adminPanel = '/admin';
 
   static Map<String, WidgetBuilder> get routes => {
+        home: (_) => const HomeScreen(),
         joinRoom: (_) => const JoinRoomScreen(),
         guestRoom: (_) => const GuestRoomScreen(),
         login: (_) => const LoginScreen(),

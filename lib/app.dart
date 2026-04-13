@@ -66,8 +66,8 @@ class CrowDJApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.dark,
-        initialRoute: AppRoutes.login,
+        themeMode: ThemeMode.light,
+        initialRoute: AppRoutes.home,
         routes: AppRoutes.routes,
         // Fallback for unknown routes
         onUnknownRoute: (_) => MaterialPageRoute(

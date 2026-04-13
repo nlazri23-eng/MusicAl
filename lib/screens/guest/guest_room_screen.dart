@@ -1,48 +1,790 @@
 import 'package:flutter/material.dart';
+import '../../widgets/gradient_button.dart';
 
-class GuestRoomScreen extends StatelessWidget {
+// ---------------------------------------------------------------------------
+// Local data models
+// ---------------------------------------------------------------------------
+
+class _SongData {
+  _SongData({
+    required this.title,
+    required this.artist,
+    required this.votes,
+    required this.albumColor,
+  });
+
+  final String title;
+  final String artist;
+  int votes;
+  final Color albumColor;
+}
+
+class _PromoData {
+  const _PromoData({
+    required this.title,
+    required this.description,
+    required this.badge,
+    required this.icon,
+  });
+
+  final String title;
+  final String description;
+  final String badge;
+  final IconData icon;
+}
+
+// ---------------------------------------------------------------------------
+// Main screen
+// ---------------------------------------------------------------------------
+
+class GuestRoomScreen extends StatefulWidget {
   const GuestRoomScreen({super.key});
 
   @override
+  State<GuestRoomScreen> createState() => _GuestRoomScreenState();
+}
+
+class _GuestRoomScreenState extends State<GuestRoomScreen> {
+  int _selectedTab = 0; // 0 = Queue, 1 = Promos, 2 = Connect
+  int _votedSongIndex = -1;
+
+  final List<_SongData> _queue = [
+    _SongData(title: 'Levitating', artist: 'Dua Lipa', votes: 18, albumColor: const Color(0xFF4A90D9)),
+    _SongData(title: 'Stay', artist: 'The Kid LAROI & Justin Bieber', votes: 15, albumColor: const Color(0xFF6A4C9C)),
+    _SongData(title: 'Passionfruit', artist: 'Drake', votes: 12, albumColor: const Color(0xFF2E7D32)),
+    _SongData(title: 'Peaches', artist: 'Justin Bieber', votes: 9, albumColor: const Color(0xFFE57373)),
+    _SongData(title: 'Good 4 U', artist: 'Olivia Rodrigo', votes: 7, albumColor: const Color(0xFFEC407A)),
+  ];
+
+  static const List<_PromoData> _promos = [
+    _PromoData(
+      title: 'Happy Hour Special',
+      description: '50% off all cold brews from 3–5 PM',
+      badge: 'Today',
+      icon: Icons.local_cafe,
+    ),
+    _PromoData(
+      title: 'Pastry Combo Deal',
+      description: 'Any pastry + coffee for just \$5.99',
+      badge: 'Popular',
+      icon: Icons.cake,
+    ),
+    _PromoData(
+      title: 'Monday Blues',
+      description: 'Croissants at 50% off',
+      badge: 'Today',
+      icon: Icons.breakfast_dining,
+    ),
+  ];
+
+  // Voting: single-vote system — moving a vote un-votes the old selection.
+  void _vote(int index) {
+    setState(() {
+      if (_votedSongIndex == index) {
+        _queue[index].votes--;
+        _votedSongIndex = -1;
+      } else {
+        if (_votedSongIndex != -1) _queue[_votedSongIndex].votes--;
+        _queue[index].votes++;
+        _votedSongIndex = index;
+      }
+    });
+  }
+
+  void _showReviewSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const _ReviewSheet(),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final args =
-        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-    final roomCode = args?['roomCode'] as String? ?? '';
+    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    final roomCode = (args?['roomCode'] as String? ?? 'BEAN42').toUpperCase();
 
     return Scaffold(
-      appBar: AppBar(title: Text('Room: $roomCode')),
-      body: const _GuestRoomBody(),
+      backgroundColor: const Color(0xFFF2F2F7),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _Header(roomCode: roomCode),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 12),
+                    _buildNowPlayingCard(),
+                    const SizedBox(height: 16),
+                    _buildTabBar(),
+                    const SizedBox(height: 16),
+                    if (_selectedTab == 0) _buildQueueTab(),
+                    if (_selectedTab == 1) _buildPromosTab(),
+                    if (_selectedTab == 2) _buildConnectTab(),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---- Now Playing card --------------------------------------------------
+
+  Widget _buildNowPlayingCard() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xFFE26E80), Color(0xFFD2A756)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Album art placeholder
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF5A3A1A),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.person, color: Colors.white54, size: 42),
+              ),
+              const SizedBox(width: 14),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Now Playing',
+                      style: TextStyle(fontSize: 12, color: Colors.white70),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Blinding Lights',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'The Weeknd',
+                      style: TextStyle(fontSize: 14, color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          // Progress bar
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: const LinearProgressIndicator(
+              value: 0.48,
+              backgroundColor: Colors.white30,
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              minHeight: 3,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('1:37', style: TextStyle(fontSize: 11, color: Colors.white70)),
+              Text('3:23', style: TextStyle(fontSize: 11, color: Colors.white70)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---- Tab bar -----------------------------------------------------------
+
+  Widget _buildTabBar() {
+    const tabs = ['Queue', 'Promos', 'Connect'];
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      padding: const EdgeInsets.all(4),
+      child: Row(
+        children: List.generate(tabs.length, (i) {
+          final selected = i == _selectedTab;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _selectedTab = i),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: selected ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.06),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          )
+                        ]
+                      : null,
+                ),
+                child: Text(
+                  tabs[i],
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                    color: selected ? const Color(0xFF1A1A1A) : const Color(0xFF9E9E9E),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  // ---- Queue tab ---------------------------------------------------------
+
+  Widget _buildQueueTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GradientButton(
+          label: 'Suggest a Song',
+          onPressed: () {},
+          icon: const Icon(Icons.add, color: Colors.white, size: 18),
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          'UP NEXT',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF9E9E9E),
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ...List.generate(_queue.length, (i) => _SongRow(
+              rank: i + 1,
+              song: _queue[i],
+              voted: _votedSongIndex == i,
+              onVote: () => _vote(i),
+            )),
+      ],
+    );
+  }
+
+  // ---- Promos tab --------------------------------------------------------
+
+  Widget _buildPromosTab() {
+    return Column(
+      children: _promos.map((p) => _PromoItem(promo: p)).toList(),
+    );
+  }
+
+  // ---- Connect tab -------------------------------------------------------
+
+  Widget _buildConnectTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'CONNECT WITH US',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF9E9E9E),
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _SocialButton(label: 'Website', icon: Icons.language, bgColor: Color(0xFFFCE8EB), iconColor: Color(0xFFE26E80)),
+            _SocialButton(label: 'Instagram', icon: Icons.photo_camera, bgColor: Color(0xFFFCE8EB), iconColor: Color(0xFFE26E80)),
+            _SocialButton(label: 'Facebook', icon: Icons.facebook, bgColor: Color(0xFFE3EEFF), iconColor: Color(0xFF1877F2)),
+            _SocialButton(label: 'TikTok', icon: Icons.music_note, bgColor: Color(0xFFEEEEEE), iconColor: Color(0xFF333333)),
+          ],
+        ),
+        const SizedBox(height: 24),
+        // View Menu — tinted, non-interactive
+        Container(
+          width: double.infinity,
+          height: 56,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF3E0),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.restaurant_menu, color: Color(0xFFD2A756), size: 20),
+              SizedBox(width: 10),
+              Text(
+                'View Menu',
+                style: TextStyle(
+                  color: Color(0xFFD2A756),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        GradientButton(
+          label: 'Leave a Review',
+          onPressed: _showReviewSheet,
+          icon: const Icon(Icons.star_border, color: Colors.white, size: 18),
+        ),
+      ],
     );
   }
 }
 
-class _GuestRoomBody extends StatelessWidget {
-  const _GuestRoomBody();
+// ---------------------------------------------------------------------------
+// Header widget
+// ---------------------------------------------------------------------------
+
+class _Header extends StatelessWidget {
+  const _Header({required this.roomCode});
+  final String roomCode;
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
         children: [
-          const TabBar(
-            tabs: [
-              Tab(text: 'Queue'),
-              Tab(text: 'Promotions'),
-              Tab(text: 'Reviews'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Back button
+              GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFE0E0E0)),
+                  ),
+                  child: const Icon(Icons.arrow_back, size: 18, color: Color(0xFF1A1A1A)),
+                ),
+              ),
+              // App brand + venue name
+              Expanded(
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.music_note, color: Color(0xFFE26E80), size: 13),
+                        const SizedBox(width: 3),
+                        ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            colors: [Color(0xFFE26E80), Color(0xFFD2A756)],
+                          ).createShader(bounds),
+                          child: const Text(
+                            'musicalAL',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Text(
+                      'The Cozy Bean',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Attendee count
+              const Row(
+                children: [
+                  Icon(Icons.people_outline, size: 18, color: Color(0xFF9E9E9E)),
+                  SizedBox(width: 4),
+                  Text(
+                    '23',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1A1A1A),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
+          const SizedBox(height: 10),
+          // Room code pill
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8E8ED),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              roomCode,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF6E6E73),
+                letterSpacing: 1,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Song row
+// ---------------------------------------------------------------------------
+
+class _SongRow extends StatelessWidget {
+  const _SongRow({
+    required this.rank,
+    required this.song,
+    required this.voted,
+    required this.onVote,
+  });
+
+  final int rank;
+  final _SongData song;
+  final bool voted;
+  final VoidCallback onVote;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 18,
+              child: Text(
+                '$rank',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF9E9E9E),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: song.albumColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.music_note, color: Colors.white54, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    song.title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1A1A1A),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    song.artist,
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF9E9E9E)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            GestureDetector(
+              onTap: onVote,
+              child: Row(
+                children: [
+                  Icon(
+                    voted ? Icons.favorite : Icons.favorite_border,
+                    size: 20,
+                    color: voted ? const Color(0xFFE26E80) : const Color(0xFFBDBDBD),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${song.votes}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: voted ? const Color(0xFFE26E80) : const Color(0xFF9E9E9E),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Promo item
+// ---------------------------------------------------------------------------
+
+class _PromoItem extends StatelessWidget {
+  const _PromoItem({required this.promo});
+  final _PromoData promo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF3E0),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(promo.icon, color: const Color(0xFFD2A756), size: 24),
+          ),
+          const SizedBox(width: 14),
           Expanded(
-            child: TabBarView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // TODO: wire MusicQueueScreen content
-                const Center(child: Text('Music Queue')),
-                const Center(child: Text('Promotions')),
-                const Center(child: Text('Reviews')),
+                Row(
+                  children: [
+                    Text(
+                      promo.title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFE4E8),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        promo.badge,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFE26E80),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  promo.description,
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF9E9E9E)),
+                ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Social button
+// ---------------------------------------------------------------------------
+
+class _SocialButton extends StatelessWidget {
+  const _SocialButton({
+    required this.label,
+    required this.icon,
+    required this.bgColor,
+    required this.iconColor,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color bgColor;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
+          child: Icon(icon, color: iconColor, size: 26),
+        ),
+        const SizedBox(height: 6),
+        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Review bottom sheet
+// ---------------------------------------------------------------------------
+
+class _ReviewSheet extends StatefulWidget {
+  const _ReviewSheet();
+
+  @override
+  State<_ReviewSheet> createState() => _ReviewSheetState();
+}
+
+class _ReviewSheetState extends State<_ReviewSheet> {
+  int _stars = 0;
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Title + close
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Leave a Review',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1A1A1A),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF0F0F0),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.close, size: 16, color: Color(0xFF1A1A1A)),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            // Star rating
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                5,
+                (i) => GestureDetector(
+                  onTap: () => setState(() => _stars = i + 1),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Icon(
+                      i < _stars ? Icons.star : Icons.star_border,
+                      size: 36,
+                      color: i < _stars ? const Color(0xFFE26E80) : const Color(0xFFBDBDBD),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            // Text field
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0F0F0),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: TextField(
+                controller: _controller,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  hintText: 'Tell us about your experience...',
+                  hintStyle: TextStyle(color: Color(0xFFBDBDBD), fontSize: 14),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.all(16),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            GradientButton(
+              label: 'Submit review',
+              icon: const Icon(Icons.star_border, color: Colors.white, size: 16),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
       ),
     );
   }
