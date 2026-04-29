@@ -42,6 +42,20 @@ class VenueRoom extends Room {
   final bool allowExplicit;
   final int maxSuggestionsPerUser;
 
+  // --- Spotify integration ---
+
+  /// Whether guests suggest freely (open) or vote on a pinned playlist (playlist).
+  final SpotifyQueueMode spotifyQueueMode;
+
+  /// Spotify playlist ID chosen by the host when spotifyQueueMode == playlist.
+  final String? spotifyPlaylistId;
+
+  /// Display name of the pinned playlist (cached to avoid extra API calls).
+  final String? spotifyPlaylistName;
+
+  /// Spotify device ID the host has selected for playback.
+  final String? spotifyDeviceId;
+
   VenueRoom({
     required super.roomId,
     required super.name,
@@ -53,6 +67,10 @@ class VenueRoom extends Room {
     this.vibe = 'chill',
     this.allowExplicit = false,
     this.maxSuggestionsPerUser = 3,
+    this.spotifyQueueMode = SpotifyQueueMode.open,
+    this.spotifyPlaylistId,
+    this.spotifyPlaylistName,
+    this.spotifyDeviceId,
   });
 
   @override
@@ -62,6 +80,10 @@ class VenueRoom extends Room {
         'vibe': vibe,
         'allowExplicit': allowExplicit,
         'maxSuggestionsPerUser': maxSuggestionsPerUser,
+        'spotifyQueueMode': spotifyQueueMode.name,
+        'spotifyPlaylistId': spotifyPlaylistId,
+        'spotifyPlaylistName': spotifyPlaylistName,
+        'spotifyDeviceId': spotifyDeviceId,
       };
 
   factory VenueRoom.fromJson(Map<String, dynamic> json) => VenueRoom(
@@ -75,6 +97,12 @@ class VenueRoom extends Room {
         vibe: json['vibe'] as String? ?? 'chill',
         allowExplicit: json['allowExplicit'] as bool? ?? false,
         maxSuggestionsPerUser: json['maxSuggestionsPerUser'] as int? ?? 3,
+        spotifyQueueMode: SpotifyQueueMode.values.byName(
+          json['spotifyQueueMode'] as String? ?? 'open',
+        ),
+        spotifyPlaylistId: json['spotifyPlaylistId'] as String?,
+        spotifyPlaylistName: json['spotifyPlaylistName'] as String?,
+        spotifyDeviceId: json['spotifyDeviceId'] as String?,
       );
 }
 

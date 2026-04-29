@@ -1,5 +1,10 @@
 class Song {
   final String songId;
+
+  /// Spotify URI (spotify:track:xxx) — used by the Playback API.
+  /// Null only for songs not sourced from Spotify.
+  final String? spotifyUri;
+
   final String title;
   final String artist;
   final String? album;
@@ -9,6 +14,7 @@ class Song {
 
   const Song({
     required this.songId,
+    this.spotifyUri,
     required this.title,
     required this.artist,
     this.album,
@@ -19,6 +25,7 @@ class Song {
 
   Map<String, dynamic> toJson() => {
         'songId': songId,
+        'spotifyUri': spotifyUri,
         'title': title,
         'artist': artist,
         'album': album,
@@ -29,6 +36,7 @@ class Song {
 
   factory Song.fromJson(Map<String, dynamic> json) => Song(
         songId: json['songId'] as String,
+        spotifyUri: json['spotifyUri'] as String?,
         title: json['title'] as String,
         artist: json['artist'] as String,
         album: json['album'] as String?,
