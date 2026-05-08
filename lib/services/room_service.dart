@@ -14,6 +14,10 @@ class RoomService {
     required String ownerId,
     required String roomCode,
     required VenueMode mode,
+    required BusinessType type,
+    required String address,
+    String? website,
+    Map<String, String> socialLinks = const {},
   }) async {
     final room = VenueRoom(
       roomId: roomId,
@@ -21,6 +25,10 @@ class RoomService {
       ownerId: ownerId,
       roomCode: roomCode,
       mode: mode,
+      type: type,
+      address: address,
+      website: website,
+      socialLinks: socialLinks,
     );
     await _roomRepository.createRoom(room);
     return room;

@@ -5,7 +5,6 @@ class Room {
   final String name;
   final String ownerId;
   final String roomCode;
-  final String? qrCodeUrl;
   RoomStatus status;
 
   Room({
@@ -13,7 +12,6 @@ class Room {
     required this.name,
     required this.ownerId,
     required this.roomCode,
-    this.qrCodeUrl,
     this.status = RoomStatus.open,
   });
 
@@ -22,7 +20,6 @@ class Room {
         'name': name,
         'ownerId': ownerId,
         'roomCode': roomCode,
-        'qrCodeUrl': qrCodeUrl,
         'status': status.name,
       };
 
@@ -31,59 +28,47 @@ class Room {
         name: json['name'] as String,
         ownerId: json['ownerId'] as String,
         roomCode: json['roomCode'] as String,
-        qrCodeUrl: json['qrCodeUrl'] as String?,
         status: RoomStatus.values.byName(json['status'] as String? ?? 'open'),
       );
 }
 
 class VenueRoom extends Room {
   final VenueMode mode;
+  final BusinessType type;
+  final String address;
+  final String? website;
+  final Map<String, String> socialLinks;
   final String vibe;
   final bool allowExplicit;
-  final int maxSuggestionsPerUser;
-
-  // --- Spotify integration ---
-
-  /// Whether guests suggest freely (open) or vote on a pinned playlist (playlist).
   final SpotifyQueueMode spotifyQueueMode;
-
-  /// Spotify playlist ID chosen by the host when spotifyQueueMode == playlist.
-  final String? spotifyPlaylistId;
-
-  /// Display name of the pinned playlist (cached to avoid extra API calls).
-  final String? spotifyPlaylistName;
-
-  /// Spotify device ID the host has selected for playback.
-  final String? spotifyDeviceId;
 
   VenueRoom({
     required super.roomId,
     required super.name,
     required super.ownerId,
     required super.roomCode,
-    super.qrCodeUrl,
     super.status,
     required this.mode,
+    required this.type,
+    required this.address,
+    this.website,
+    this.socialLinks = const {},
     this.vibe = 'chill',
     this.allowExplicit = false,
-    this.maxSuggestionsPerUser = 3,
     this.spotifyQueueMode = SpotifyQueueMode.open,
-    this.spotifyPlaylistId,
-    this.spotifyPlaylistName,
-    this.spotifyDeviceId,
   });
 
   @override
   Map<String, dynamic> toJson() => {
         ...super.toJson(),
         'mode': mode.name,
+        'type': type.name,
+        'address': address,
+        'website': website,
+        'socialLinks': socialLinks,
         'vibe': vibe,
         'allowExplicit': allowExplicit,
-        'maxSuggestionsPerUser': maxSuggestionsPerUser,
         'spotifyQueueMode': spotifyQueueMode.name,
-        'spotifyPlaylistId': spotifyPlaylistId,
-        'spotifyPlaylistName': spotifyPlaylistName,
-        'spotifyDeviceId': spotifyDeviceId,
       };
 
   factory VenueRoom.fromJson(Map<String, dynamic> json) => VenueRoom(
@@ -91,18 +76,17 @@ class VenueRoom extends Room {
         name: json['name'] as String,
         ownerId: json['ownerId'] as String,
         roomCode: json['roomCode'] as String,
-        qrCodeUrl: json['qrCodeUrl'] as String?,
         status: RoomStatus.values.byName(json['status'] as String? ?? 'open'),
         mode: VenueMode.values.byName(json['mode'] as String),
+        type: BusinessType.values.byName(json['type'] as String? ?? 'cafe'),
+        address: json['address'] as String? ?? '',
+        website: json['website'] as String?,
+        socialLinks: Map<String, String>.from(json['socialLinks'] ?? {}),
         vibe: json['vibe'] as String? ?? 'chill',
         allowExplicit: json['allowExplicit'] as bool? ?? false,
-        maxSuggestionsPerUser: json['maxSuggestionsPerUser'] as int? ?? 3,
         spotifyQueueMode: SpotifyQueueMode.values.byName(
           json['spotifyQueueMode'] as String? ?? 'open',
         ),
-        spotifyPlaylistId: json['spotifyPlaylistId'] as String?,
-        spotifyPlaylistName: json['spotifyPlaylistName'] as String?,
-        spotifyDeviceId: json['spotifyDeviceId'] as String?,
       );
 }
 
@@ -119,7 +103,6 @@ class EventRoom extends Room {
     required super.name,
     required super.ownerId,
     required super.roomCode,
-    super.qrCodeUrl,
     super.status,
     required this.eventTitle,
     this.description,
@@ -147,7 +130,6 @@ class EventRoom extends Room {
         name: json['name'] as String,
         ownerId: json['ownerId'] as String,
         roomCode: json['roomCode'] as String,
-        qrCodeUrl: json['qrCodeUrl'] as String?,
         status: RoomStatus.values.byName(json['status'] as String? ?? 'open'),
         eventTitle: json['eventTitle'] as String,
         description: json['description'] as String?,

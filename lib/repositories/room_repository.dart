@@ -9,10 +9,16 @@ class RoomRepository {
 
   CollectionReference get _rooms => _db.collection('rooms');
 
+  Room _fromData(Map<String, dynamic> data) {
+    if (data.containsKey('mode')) return VenueRoom.fromJson(data);
+    if (data.containsKey('eventTitle')) return EventRoom.fromJson(data);
+    return Room.fromJson(data);
+  }
+
   Future<Room?> getRoom(String roomId) async {
     final doc = await _rooms.doc(roomId).get();
     if (!doc.exists) return null;
-    return Room.fromJson(doc.data() as Map<String, dynamic>);
+    return _fromData(doc.data() as Map<String, dynamic>);
   }
 
   Future<Room?> getRoomByCode(String roomCode) async {
@@ -21,7 +27,7 @@ class RoomRepository {
         .limit(1)
         .get();
     if (snapshot.docs.isEmpty) return null;
-    return Room.fromJson(snapshot.docs.first.data() as Map<String, dynamic>);
+    return _fromData(snapshot.docs.first.data() as Map<String, dynamic>);
   }
 
   Future<String> createRoom(Room room) async {
@@ -42,14 +48,14 @@ class RoomRepository {
     final snapshot =
         await _rooms.where('ownerId', isEqualTo: ownerId).get();
     return snapshot.docs
-        .map((d) => Room.fromJson(d.data() as Map<String, dynamic>))
+        .map((d) => _fromData(d.data() as Map<String, dynamic>))
         .toList();
   }
 
   Stream<Room?> watchRoom(String roomId) {
     return _rooms.doc(roomId).snapshots().map((doc) {
       if (!doc.exists) return null;
-      return Room.fromJson(doc.data() as Map<String, dynamic>);
+      return _fromData(doc.data() as Map<String, dynamic>);
     });
   }
 }

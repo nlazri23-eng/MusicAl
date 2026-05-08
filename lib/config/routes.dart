@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/home/browse_venues_screen.dart';
 import '../screens/guest/join_room_screen.dart';
 import '../screens/guest/guest_room_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/signup_screen.dart';
+import '../screens/auth/forgot_password_screen.dart';
 import '../screens/room/room_screen.dart';
 import '../screens/room/music_queue_screen.dart';
 import '../screens/business/business_dashboard.dart';
@@ -23,6 +25,7 @@ class AppRoutes {
   static const String guestRoom = '/guest-room';
   static const String login = '/login';
   static const String signup = '/signup';
+  static const String forgotPassword = '/forgot-password';
   static const String room = '/room';
   static const String musicQueue = '/music-queue';
   static const String businessDashboard = '/business';
@@ -33,6 +36,7 @@ class AppRoutes {
   static const String eventRoom = '/event-room';
   static const String eventCreate = '/event-create';
   static const String adminPanel = '/admin';
+  static const String browseVenues = '/browse-venues';
 
   static Map<String, WidgetBuilder> get routes => {
         home: (_) => const HomeScreen(),
@@ -40,6 +44,7 @@ class AppRoutes {
         guestRoom: (_) => const GuestRoomScreen(),
         login: (_) => const LoginScreen(),
         signup: (_) => const SignupScreen(),
+        forgotPassword: (_) => const ForgotPasswordScreen(),
         room: (_) => const RoomScreen(),
         musicQueue: (_) => const MusicQueueScreen(),
         businessDashboard: (_) => const BusinessDashboard(),
@@ -50,5 +55,6 @@ class AppRoutes {
         eventRoom: (_) => const EventRoomScreen(),
         eventCreate: (_) => const EventCreateScreen(),
         adminPanel: (_) => const AdminPanelScreen(),
+        browseVenues: (_) => const BrowseVenuesScreen(),
       };
 }

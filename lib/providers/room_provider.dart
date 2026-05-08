@@ -49,6 +49,10 @@ class RoomProvider extends ChangeNotifier {
     required String ownerId,
     required String roomCode,
     required VenueMode mode,
+    required BusinessType type,
+    required String address,
+    String? website,
+    Map<String, String> socialLinks = const {},
   }) async {
     _setLoading(true);
     try {
@@ -58,6 +62,10 @@ class RoomProvider extends ChangeNotifier {
         ownerId: ownerId,
         roomCode: roomCode,
         mode: mode,
+        type: type,
+        address: address,
+        website: website,
+        socialLinks: socialLinks,
       );
       _error = null;
     } catch (e) {

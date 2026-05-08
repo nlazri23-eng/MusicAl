@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../config/dev_users.dart';
 import '../../config/routes.dart';
 import '../../models/enums.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/dev_quick_login.dart';
+import '../../widgets/gradient_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,6 +17,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -38,7 +39,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (auth.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(auth.error!), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text(auth.error!),
+          backgroundColor: const Color(0xFFE26E80),
+        ),
       );
       return;
     }
@@ -65,82 +69,173 @@ class _LoginScreenState extends State<LoginScreen> {
     final loading = context.watch<AuthProvider>().loading;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign In')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              TextFormField(
-                controller: _emailController,
-                decoration: const InputDecoration(labelText: 'Email'),
-                keyboardType: TextInputType.emailAddress,
-                validator: (v) =>
-                    v == null || !v.contains('@') ? 'Enter a valid email' : null,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _passwordController,
-                decoration: const InputDecoration(labelText: 'Password'),
-                obscureText: true,
-                validator: (v) =>
-                    v == null || v.length < 6 ? 'Min 6 characters' : null,
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: loading ? null : _submit,
-                  child: loading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Sign In'),
+      backgroundColor: const Color(0xFFF8F8F8),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 16),
+
+                // Back button — left aligned
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        size: 18,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () =>
-                    Navigator.pushNamed(context, AppRoutes.signup),
-                child: const Text("Don't have an account? Sign up"),
-              ),
-              if (kDebugMode) ...[
-                const Divider(height: 32),
+
+                const SizedBox(height: 40),
+
+                Center(
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                // Title & subtitle — centered
                 const Text(
-                  'Dev Quick Login',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                  'Welcome back',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1A1A1A),
+                  ),
                 ),
                 const SizedBox(height: 8),
-                _DevLoginButton(
-                  label: 'User — Alex Johnson',
-                  color: Colors.blue,
-                  onTap: () {
-                    context.read<AuthProvider>().setDevUser(DevUsers.regularUser);
-                    _navigateByRole(context.read<AuthProvider>());
-                  },
+                const Text(
+                  'Log in to your musiCAL account',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
                 ),
-                _DevLoginButton(
-                  label: 'Business Owner — Sarah Mitchell',
-                  color: Colors.orange,
-                  onTap: () {
-                    context.read<AuthProvider>().setDevUser(DevUsers.businessOwner);
-                    _navigateByRole(context.read<AuthProvider>());
-                  },
+
+                const SizedBox(height: 36),
+
+                // Email
+                const _FieldLabel('Email or Username'),
+                const SizedBox(height: 8),
+                _InputField(
+                  controller: _emailController,
+                  hint: 'you@example.com',
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (v) => v == null || v.isEmpty ? 'Required' : null,
                 ),
-                _DevLoginButton(
-                  label: 'Admin — CrowDJ Admin',
-                  color: Colors.red,
-                  onTap: () {
-                    context.read<AuthProvider>().setDevUser(DevUsers.admin);
-                    _navigateByRole(context.read<AuthProvider>());
-                  },
+
+                const SizedBox(height: 20),
+
+                // Password
+                const _FieldLabel('Password'),
+                const SizedBox(height: 8),
+                _InputField(
+                  controller: _passwordController,
+                  hint: '••••••••',
+                  obscureText: _obscurePassword,
+                  validator: (v) =>
+                      v == null || v.length < 6 ? 'Min 6 characters' : null,
+                  suffixIcon: GestureDetector(
+                    onTap: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
+                    child: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 20,
+                      color: const Color(0xFF9E9E9E),
+                    ),
+                  ),
                 ),
+
+                const SizedBox(height: 12),
+
+                // Forgot password
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.forgotPassword),
+                    child: const Text(
+                      'Forgot password?',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFFE26E80),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                // Log In button
+                loading
+                    ? const Center(
+                        child: SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Color(0xFFE26E80),
+                            ),
+                          ),
+                        ),
+                      )
+                    : GradientButton(label: 'Log In', onPressed: _submit),
+
+                const SizedBox(height: 24),
+
+                // Sign up link
+                GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.signup),
+                  child: RichText(
+                    textAlign: TextAlign.center,
+                    text: const TextSpan(
+                      text: "Don't have an account? ",
+                      style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
+                      children: [
+                        TextSpan(
+                          text: 'Sign Up',
+                          style: TextStyle(
+                            color: Color(0xFFE26E80),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+                DevQuickLogin(
+                  onLogin: (_) => _navigateByRole(context.read<AuthProvider>()),
+                ),
+                const SizedBox(height: 24),
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -148,28 +243,79 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-class _DevLoginButton extends StatelessWidget {
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
+// ---------------------------------------------------------------------------
+// Shared field widgets
+// ---------------------------------------------------------------------------
 
-  const _DevLoginButton({
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton(
-          onPressed: onTap,
-          style: OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color)),
-          child: Text(label),
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: Color(0xFF5E5E5E),
+      ),
+    );
+  }
+}
+
+class _InputField extends StatelessWidget {
+  const _InputField({
+    required this.controller,
+    required this.hint,
+    this.obscureText = false,
+    this.keyboardType,
+    this.validator,
+    this.suffixIcon,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final bool obscureText;
+  final TextInputType? keyboardType;
+  final String? Function(String?)? validator;
+  final Widget? suffixIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      obscureText: obscureText,
+      keyboardType: keyboardType,
+      validator: validator,
+      style: const TextStyle(fontSize: 15, color: Color(0xFF1A1A1A)),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(fontSize: 15, color: Color(0xFFBBBBBB)),
+        filled: true,
+        fillColor: const Color(0xFFEEEEEE),
+        suffixIcon: suffixIcon != null
+            ? Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: suffixIcon,
+              )
+            : null,
+        suffixIconConstraints:
+            const BoxConstraints(minWidth: 0, minHeight: 0),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFE26E80), width: 1),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFE26E80), width: 1),
+        ),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
     );
   }
