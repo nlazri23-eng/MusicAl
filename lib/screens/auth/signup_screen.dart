@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../config/routes.dart';
+import '../../models/enums.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/gradient_button.dart';
 
@@ -13,6 +14,17 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   int _step = 1;
+  UserRole _role = UserRole.registeredUser;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    if (args != null && args['role'] is UserRole) {
+      _role = args['role'] as UserRole;
+    }
+  }
 
   // ── Step 1 ──────────────────────────────────────────────────────────────────
   final _formKey = GlobalKey<FormState>();
@@ -71,9 +83,17 @@ class _SignupScreenState extends State<SignupScreen> {
       fullName: _fullNameCtrl.text.trim(),
       phone: _phoneCtrl.text.trim(),
       username: username,
+      role: _role,
     );
     if (!mounted) return;
-    if (auth.error == null) setState(() => _step = 2);
+    if (auth.error != null) return;
+    // Business owners continue to venue setup steps; everyone else goes home.
+    if (_role == UserRole.businessOwner) {
+      setState(() => _step = 2);
+    } else {
+      Navigator.pushNamedAndRemoveUntil(
+        context, AppRoutes.authGate, (_) => false);
+    }
   }
 
   void _back() {
@@ -483,7 +503,7 @@ class _SectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -598,7 +618,7 @@ class _PlanCard extends StatelessWidget {
               color: selected ? const Color(0xFFE26E80) : const Color(0xFFE8E8E8),
               width: selected ? 1.5 : 1),
           boxShadow: selected ? [] : [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2))
+            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2))
           ],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -657,7 +677,7 @@ class _ErrorBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFEDED),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE26E80).withValues(alpha: 0.4)),
+        border: Border.all(color: const Color(0xFFE26E80).withOpacity(0.4)),
       ),
       child: Row(children: [
         const Icon(Icons.error_outline_rounded, color: Color(0xFFE26E80), size: 18),

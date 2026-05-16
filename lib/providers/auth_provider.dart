@@ -15,9 +15,11 @@ class AuthProvider extends ChangeNotifier {
 
   // Key used to persist the active dev role across hot restarts.
   static const _kDevRoleKey = 'dev_mock_role';
+  static const _kOnboardingKey = 'has_seen_onboarding';
 
   RegisteredUser? _currentUser;
   bool _loading = true;
+  bool _hasSeenOnboarding = false;
   String? _error;
 
   AuthProvider({
@@ -25,6 +27,18 @@ class AuthProvider extends ChangeNotifier {
     required UserRepository userRepository,
   })  : _authService = authService,
         _userRepository = userRepository {
+    _init();
+  }
+
+  Future<void> _init() async {
+    final seen = await _secureStorage.read(key: _kOnboardingKey);
+    _hasSeenOnboarding = seen == 'true';
+
+    // First launch: clear any stale dev session so the app starts fresh.
+    if (!_hasSeenOnboarding && kDevMode) {
+      await _secureStorage.delete(key: _kDevRoleKey);
+    }
+
     _authService.authStateChanges.listen((fbUser) async {
       if (fbUser == null) {
         // DEV_MODE: restore the last mock session so it survives hot restarts.
@@ -32,6 +46,7 @@ class AuthProvider extends ChangeNotifier {
           final role = await _secureStorage.read(key: _kDevRoleKey);
           if (role != null) {
             _currentUser = _devUserForRole(role);
+            _loading = false;
             notifyListeners();
             return;
           }
@@ -49,8 +64,16 @@ class AuthProvider extends ChangeNotifier {
     });
   }
 
+  Future<void> markOnboardingSeen() async {
+    if (_hasSeenOnboarding) return;
+    _hasSeenOnboarding = true;
+    await _secureStorage.write(key: _kOnboardingKey, value: 'true');
+    notifyListeners();
+  }
+
   RegisteredUser? get currentUser => _currentUser;
   bool get loading => _loading;
+  bool get hasSeenOnboarding => _hasSeenOnboarding;
   String? get error => _error;
   bool get isAuthenticated => _currentUser != null;
 

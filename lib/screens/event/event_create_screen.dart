@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../config/routes.dart';
 import '../../widgets/gradient_button.dart';
@@ -137,7 +137,7 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(foregroundColor: const Color(0xFFE26E80)),
             ),
-            dialogTheme: const DialogThemeData(
+            dialogTheme: const DialogTheme(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(Radius.circular(24)),
               ),
@@ -192,7 +192,7 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
               letterSpacing: 1.2,
             ),
           ),
-          dialogTheme: const DialogThemeData(
+          dialogTheme: const DialogTheme(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(24)),
             ),
@@ -990,7 +990,7 @@ class _DropdownTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: DropdownButtonFormField<String>(
-        initialValue: value,
+        value: value,
         onChanged: onChanged,
         icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF9E9E9E)),
         decoration: InputDecoration(

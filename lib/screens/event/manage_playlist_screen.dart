@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../widgets/gradient_button.dart';
 
 // ---------------------------------------------------------------------------
@@ -529,7 +529,7 @@ class _ManagePlaylistScreenState extends State<ManagePlaylistScreen> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: song.albumColor.withValues(alpha: 0.12),
+                        color: song.albumColor.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(Icons.music_note_rounded, color: song.albumColor, size: 20),
@@ -764,7 +764,7 @@ class _SettingsRow extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: iconColor.withValues(alpha: 0.12),
+            color: iconColor.withOpacity(0.12),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, size: 18, color: iconColor),
@@ -787,7 +787,7 @@ class _SettingsRow extends StatelessWidget {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeThumbColor: const Color(0xFFE26E80),
+          activeColor: const Color(0xFFE26E80),
           activeTrackColor: const Color(0xFFFCE4EC),
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),

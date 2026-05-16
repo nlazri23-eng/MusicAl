@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../config/routes.dart';
 import '../../models/enums.dart';
@@ -205,7 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFEDED),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE26E80).withValues(alpha: 0.4)),
+                      border: Border.all(color: const Color(0xFFE26E80).withOpacity(0.4)),
                     ),
                     child: Row(
                       children: [

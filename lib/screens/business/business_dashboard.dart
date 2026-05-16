@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../config/routes.dart';
 import '../../models/enums.dart';
 import '../../widgets/gradient_button.dart';
@@ -290,7 +290,7 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: _isRoomOpen
-                    ? const Color(0xFF3DAA6E).withValues(alpha: 0.3)
+                    ? const Color(0xFF3DAA6E).withOpacity(0.3)
                     : const Color(0xFFE0E0E0),
               ),
             ),
@@ -302,7 +302,7 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
                   height: 38,
                   decoration: BoxDecoration(
                     color: _isRoomOpen
-                        ? const Color(0xFF3DAA6E).withValues(alpha: 0.15)
+                        ? const Color(0xFF3DAA6E).withOpacity(0.15)
                         : const Color(0xFFEEEEEE),
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -364,7 +364,7 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: s.$4.withValues(alpha: 0.12),
+                      color: s.$4.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Icon(s.$3, color: s.$4, size: 17),
@@ -595,7 +595,7 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                          color: e.$4.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                          color: e.$4.withOpacity(0.12), borderRadius: BorderRadius.circular(12)),
                       child: Icon(e.$3, color: e.$4, size: 20),
                     ),
                     const SizedBox(height: 8),
@@ -1347,7 +1347,7 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: m.$4.withValues(alpha: 0.15),
+                          color: m.$4.withOpacity(0.15),
                           shape: BoxShape.circle,
                         ),
                         child: Center(
@@ -1371,7 +1371,7 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: m.$4.withValues(alpha: 0.12),
+                              color: m.$4.withOpacity(0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(m.$3,
@@ -1466,7 +1466,7 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.25),
+                        color: Colors.white.withOpacity(0.25),
                         borderRadius: BorderRadius.circular(20)),
                     child: const Text('ACTIVE',
                         style: TextStyle(

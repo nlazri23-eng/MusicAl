@@ -3,6 +3,8 @@ import '../screens/home/home_screen.dart';
 import '../screens/home/browse_venues_screen.dart';
 import '../screens/auth/auth_gate.dart';
 import '../screens/auth/role_guard.dart';
+import '../screens/onboarding/welcome_screen.dart';
+import '../screens/onboarding/plan_selection_screen.dart';
 import '../screens/guest/join_room_screen.dart';
 import '../screens/guest/guest_room_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -28,6 +30,8 @@ class AppRoutes {
   AppRoutes._();
 
   static const String authGate = '/';
+  static const String welcome = '/welcome';
+  static const String planSelection = '/plan-selection';
   static const String home = '/home';
   static const String joinRoom = '/join';
   static const String guestRoom = '/guest-room';
@@ -53,6 +57,8 @@ class AppRoutes {
 
   static Map<String, WidgetBuilder> get routes => {
         authGate: (_) => const AuthGate(),
+        welcome: (_) => const WelcomeScreen(),
+        planSelection: (_) => const PlanSelectionScreen(),
         home: (_) => const HomeScreen(),
         joinRoom: (_) => const JoinRoomScreen(),
         guestRoom: (_) => const GuestRoomScreen(),

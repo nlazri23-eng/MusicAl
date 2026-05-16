@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
@@ -391,7 +391,7 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
             dialTextColor: Color(0xFF1A1A1A),
             entryModeIconColor: Color(0xFFE26E80),
           ),
-          dialogTheme: const DialogThemeData(
+          dialogTheme: const DialogTheme(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(24)),
             ),
@@ -687,7 +687,7 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: Colors.white.withOpacity(0.25),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -742,7 +742,7 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
                   color: selected ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: selected
-                      ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))]
+                      ? [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 2))]
                       : null,
                 ),
                 child: Text(
@@ -780,7 +780,7 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFFFFF3E0),
               borderRadius: BorderRadius.circular(100),
-              border: Border.all(color: const Color(0xFFD2A756).withValues(alpha: 0.4)),
+              border: Border.all(color: const Color(0xFFD2A756).withOpacity(0.4)),
             ),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1613,8 +1613,8 @@ class _PollItemState extends State<_PollItem> {
                                 gradient: LinearGradient(
                                   colors: isSelected
                                       ? [
-                                          const Color(0xFFE26E80).withValues(alpha: 0.18),
-                                          const Color(0xFFD2A756).withValues(alpha: 0.18),
+                                          const Color(0xFFE26E80).withOpacity(0.18),
+                                          const Color(0xFFD2A756).withOpacity(0.18),
                                         ]
                                       : [const Color(0xFFE8E8E8), const Color(0xFFE8E8E8)],
                                 ),

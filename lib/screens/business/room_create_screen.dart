@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../config/routes.dart';
@@ -418,7 +418,7 @@ class _RoomCreateScreenState extends State<RoomCreateScreen> {
                                     horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: sel
-                                      ? Colors.white.withValues(alpha: 0.25)
+                                      ? Colors.white.withOpacity(0.25)
                                       : const Color(0xFFE8F8F0),
                                   borderRadius: BorderRadius.circular(20),
                                 ),

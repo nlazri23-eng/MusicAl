@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -909,7 +909,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.14),
+                  color: Colors.black.withOpacity(0.14),
                   blurRadius: 32,
                   offset: const Offset(0, 10),
                 ),
@@ -939,7 +939,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.14),
+                  color: Colors.black.withOpacity(0.14),
                   blurRadius: 32,
                   offset: const Offset(0, 10),
                 ),
@@ -1011,7 +1011,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.14),
+                      color: Colors.black.withOpacity(0.14),
                       blurRadius: 32,
                       offset: const Offset(0, 10)),
                 ],
@@ -1033,7 +1033,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE26E80).withValues(alpha: 0.1),
+                          color: const Color(0xFFE26E80).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(Icons.card_membership_rounded,
@@ -1063,7 +1063,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                           height: 30,
                           decoration: BoxDecoration(
                             color: const Color(0xFFE26E80)
-                                .withValues(alpha: 0.1),
+                                .withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(Icons.add_rounded,
@@ -1325,7 +1325,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                                     ? [
                                         BoxShadow(
                                             color:
-                                                c.withValues(alpha: 0.5),
+                                                c.withOpacity(0.5),
                                             blurRadius: 6,
                                             spreadRadius: 1)
                                       ]
@@ -1440,7 +1440,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.14),
+                      color: Colors.black.withOpacity(0.14),
                       blurRadius: 32,
                       offset: const Offset(0, 10)),
                 ],
@@ -1463,7 +1463,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                         height: 42,
                         decoration: BoxDecoration(
                           color: const Color(0xFFE26E80)
-                              .withValues(alpha: 0.1),
+                              .withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(Icons.people_rounded,
@@ -1494,7 +1494,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                           height: 30,
                           decoration: BoxDecoration(
                             color: const Color(0xFFE26E80)
-                                .withValues(alpha: 0.1),
+                                .withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(Icons.add_rounded,
@@ -1535,7 +1535,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                             boxShadow: [
                               BoxShadow(
                                   color:
-                                      Colors.black.withValues(alpha: 0.04),
+                                      Colors.black.withOpacity(0.04),
                                   blurRadius: 8,
                                   offset: const Offset(0, 2)),
                             ],
@@ -1548,7 +1548,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                                 height: 40,
                                 decoration: BoxDecoration(
                                   color: trainer.avatarColor
-                                      .withValues(alpha: 0.12),
+                                      .withOpacity(0.12),
                                   borderRadius:
                                       BorderRadius.circular(12),
                                 ),
@@ -1703,7 +1703,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                             decoration: BoxDecoration(
                               color: selectedPhotoBytes != null
                                   ? null
-                                  : selectedColor.withValues(alpha: 0.12),
+                                  : selectedColor.withOpacity(0.12),
                               borderRadius: BorderRadius.circular(22),
                               border: Border.all(
                                   color: const Color(0xFFE8E8E8), width: 1.5),
@@ -1813,7 +1813,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                                   boxShadow: selectedColor == c
                                       ? [
                                           BoxShadow(
-                                              color: c.withValues(alpha: 0.5),
+                                              color: c.withOpacity(0.5),
                                               blurRadius: 6,
                                               spreadRadius: 1)
                                         ]
@@ -2081,7 +2081,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.15),
+                            color: Colors.black.withOpacity(0.15),
                             blurRadius: 8,
                             offset: const Offset(0, 2)),
                       ],
@@ -2188,7 +2188,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                   boxShadow: selected
                       ? [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.06),
+                            color: Colors.black.withOpacity(0.06),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           )
@@ -3041,7 +3041,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
+                color: Colors.black.withOpacity(0.04),
                 blurRadius: 12,
                 offset: const Offset(0, 2),
               ),
@@ -3709,7 +3709,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                     Container(
                       width: 40, height: 40,
                       decoration: BoxDecoration(
-                        color: platform.$3.withValues(alpha: 0.12),
+                        color: platform.$3.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(12)),
                       child: Icon(platform.$1, color: platform.$3, size: 20),
                     ),
@@ -3744,7 +3744,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                           width: 60,
                           decoration: BoxDecoration(
                             color: selected
-                                ? p.$3.withValues(alpha: 0.12)
+                                ? p.$3.withOpacity(0.12)
                                 : const Color(0xFFF7F7F7),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
@@ -3936,7 +3936,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                           Container(
                             width: 40, height: 40,
                             decoration: BoxDecoration(
-                                color: lnk.$4.withValues(alpha: 0.1),
+                                color: lnk.$4.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(12)),
                             child: Icon(lnk.$1, color: lnk.$4, size: 20),
                           ),
@@ -4089,7 +4089,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFF3E0),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: const Color(0xFFD2A756).withValues(alpha: 0.4)),
+        border: Border.all(color: const Color(0xFFD2A756).withOpacity(0.4)),
       ),
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -4543,7 +4543,7 @@ class _GymInfoTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFFFF8F0),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFD2A756).withValues(alpha: 0.5)),
+          border: Border.all(color: const Color(0xFFD2A756).withOpacity(0.5)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -4640,7 +4640,7 @@ class _OwnerCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFFFF3E0),
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: const Color(0xFFD2A756).withValues(alpha: 0.4)),
+          border: Border.all(color: const Color(0xFFD2A756).withOpacity(0.4)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -4792,7 +4792,7 @@ class _MembershipPlansSheet extends StatelessWidget {
               Container(
                 width: 42, height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE26E80).withValues(alpha: 0.1),
+                  color: const Color(0xFFE26E80).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.card_membership_rounded,
@@ -4964,7 +4964,7 @@ class _TrainersSheet extends StatelessWidget {
               Container(
                 width: 42, height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE26E80).withValues(alpha: 0.1),
+                  color: const Color(0xFFE26E80).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.people_rounded,
@@ -5023,7 +5023,7 @@ class _TrainerCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -5036,7 +5036,7 @@ class _TrainerCard extends StatelessWidget {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: trainer.avatarColor.withValues(alpha: 0.12),
+              color: trainer.avatarColor.withOpacity(0.12),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Center(
@@ -5130,7 +5130,7 @@ class _NotifCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: Colors.black.withOpacity(0.05),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
