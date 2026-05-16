@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../config/dev_users.dart';
+import '../config/routes.dart';
 import '../models/user.dart';
 import '../providers/auth_provider.dart';
 
@@ -53,29 +54,48 @@ class DevQuickLogin extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        // ── role buttons ───────────────────────────────────────────────────
+        // ── venue owner shortcuts ──────────────────────────────────────────
         Row(
           children: [
             Expanded(
               child: _RoleButton(
-                icon: Icons.storefront_outlined,
-                label: 'Business',
+                icon: Icons.local_cafe_outlined,
+                label: 'Café',
                 username: DevUsers.businessOwner.username,
-                accentColor: const Color(0xFF2E7D32),
-                onTap: () => _signIn(context, DevUsers.businessOwner),
+                accentColor: const Color(0xFFD2A756),
+                onTap: () => _signInAsVenue(context, 'cafe', 'The Cozy Bean', 'BEAN42'),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: _RoleButton(
-                icon: Icons.celebration_outlined,
-                label: 'Event Host',
-                username: DevUsers.eventOrganizer.username,
-                accentColor: const Color(0xFFAD1457),
-                onTap: () => _signIn(context, DevUsers.eventOrganizer),
+                icon: Icons.fitness_center_outlined,
+                label: 'Gym',
+                username: DevUsers.businessOwner.username,
+                accentColor: const Color(0xFF2E7D32),
+                onTap: () => _signInAsVenue(context, 'gym', 'Iron Pulse Gym', 'IRON77'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _RoleButton(
+                icon: Icons.flight_outlined,
+                label: 'Travel',
+                username: DevUsers.businessOwner.username,
+                accentColor: const Color(0xFF4A90D9),
+                onTap: () => _signInAsVenue(context, 'travel', 'City Express Bus', 'BUS101'),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 8),
+        // ── other roles ────────────────────────────────────────────────────
+        _RoleButton(
+          icon: Icons.celebration_outlined,
+          label: 'Event Host',
+          username: DevUsers.eventOrganizer.username,
+          accentColor: const Color(0xFFAD1457),
+          onTap: () => _signIn(context, DevUsers.eventOrganizer),
         ),
       ],
     );
@@ -84,6 +104,20 @@ class DevQuickLogin extends StatelessWidget {
   void _signIn(BuildContext context, RegisteredUser user) {
     context.read<AuthProvider>().devSignIn(user);
     onLogin(user);
+  }
+
+  void _signInAsVenue(BuildContext context, String mode, String venueName, String roomCode) {
+    context.read<AuthProvider>().devSignIn(DevUsers.businessOwner);
+    Navigator.pushNamed(
+      context,
+      AppRoutes.guestRoom,
+      arguments: {
+        'roomCode': roomCode,
+        'venueName': venueName,
+        'mode': mode,
+        'isOwner': true,
+      },
+    );
   }
 }
 

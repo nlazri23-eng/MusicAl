@@ -25,6 +25,14 @@ const _durations = [
 
 const _eventTypes = ['Birthday', 'Wedding', 'Corporate', 'Concert', 'Party', 'Other'];
 
+// (key, label, description, price, unit)
+const _hostPlans = [
+  ('per_event', 'Per Event',           'One charge · this event only',         5.99,  '/event'),
+  ('monthly',   'Unlimited Monthly',   'All events this month',               14.99,  '/mo'),
+  ('quarterly', 'Unlimited Quarterly', 'All events, 3 months · Save \$2.98',  41.99,  '/3 mo'),
+  ('annual',    'Unlimited Annual',    'All events, all year · Save \$35.89', 144.99, '/yr'),
+];
+
 // ---------------------------------------------------------------------------
 // Screen
 // ---------------------------------------------------------------------------
@@ -60,6 +68,9 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
 
   // Step 3
   final _s3Key = GlobalKey<FormState>();
+  String _hostPlan = 'per_event';
+  double get _hostPrice => _hostPlans.firstWhere((p) => p.$1 == _hostPlan).$4;
+  String get _hostPlanLabel => _hostPlans.firstWhere((p) => p.$1 == _hostPlan).$2;
   final _cardNameCtrl = TextEditingController();
   final _cardNumberCtrl = TextEditingController();
   final _expiryCtrl = TextEditingController();
@@ -291,15 +302,7 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
             const SizedBox(height: 16),
             _BackButton(onTap: _back),
             const SizedBox(height: 28),
-            const Center(
-              child: Column(
-                children: [
-                  _EventLogo(),
-                  SizedBox(height: 12),
-                  _StepBadge(step: 1),
-                ],
-              ),
-            ),
+            const Center(child: _StepBadge(step: 1)),
             const SizedBox(height: 20),
             const Text(
               'Sign up to host',
@@ -499,15 +502,9 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
     );
   }
 
-  // ---- Step 3: Payment -------------------------------------------------------
+  // ---- Step 3: Plan selection + payment -------------------------------------
 
   Widget _buildStep3() {
-    final duration = _durations[_durationIndex];
-    final dateStr =
-        '${_eventDate.year}-${_eventDate.month.toString().padLeft(2, '0')}-${_eventDate.day.toString().padLeft(2, '0')}';
-    final timeStr =
-        '${_startTime.hour.toString().padLeft(2, '0')}:${_startTime.minute.toString().padLeft(2, '0')}';
-
     return Form(
       key: _s3Key,
       child: SingleChildScrollView(
@@ -521,18 +518,28 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
             const Center(child: _StepBadge(step: 3)),
             const SizedBox(height: 16),
             const Text(
-              'Payment method',
+              'Choose Your Plan',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF1A1A1A)),
             ),
             const SizedBox(height: 6),
             const Text(
-              'Secure checkout to launch your event room',
+              'Select how you want to host events',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
             ),
             const SizedBox(height: 24),
-            // Summary card
+            const Text('PER EVENT',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF9E9E9E), letterSpacing: 1.2)),
+            const SizedBox(height: 8),
+            ..._hostPlans.where((p) => p.$1 == 'per_event').map(_buildHostPlanTile),
+            const SizedBox(height: 16),
+            const Text('UNLIMITED',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF9E9E9E), letterSpacing: 1.2)),
+            const SizedBox(height: 8),
+            ..._hostPlans.where((p) => p.$1 != 'per_event').map(_buildHostPlanTile),
+            const SizedBox(height: 20),
+            // Order summary
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -543,49 +550,26 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
                 ),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  const Text(
-                    'HOSTING',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white70,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _eventNameCtrl.text.isEmpty ? 'Your Event' : _eventNameCtrl.text,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$_eventType • $dateStr • $timeStr • ${duration.label}',
-                    style: const TextStyle(fontSize: 13, color: Colors.white70),
-                  ),
-                  const SizedBox(height: 14),
-                  const Divider(color: Colors.white30, height: 1),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Total', style: TextStyle(fontSize: 14, color: Colors.white70)),
-                      Text(
-                        '\$${duration.price}.00',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Total due', style: TextStyle(fontSize: 13, color: Colors.white70)),
+                        const SizedBox(height: 4),
+                        Text(
+                          '\$${_hostPrice.toStringAsFixed(2)}',
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
-                      ),
-                    ],
+                        Text(
+                          _hostPlanLabel,
+                          style: const TextStyle(fontSize: 12, color: Colors.white60),
+                        ),
+                      ],
+                    ),
                   ),
+                  const Icon(Icons.music_note_rounded, color: Colors.white30, size: 48),
                 ],
               ),
             ),
@@ -646,8 +630,7 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
                           FilteringTextInputFormatter.digitsOnly,
                           LengthLimitingTextInputFormatter(4),
                         ],
-                        validator: (v) =>
-                            v == null || v.length < 3 ? 'Required' : null,
+                        validator: (v) => v == null || v.length < 3 ? 'Required' : null,
                       ),
                     ],
                   ),
@@ -656,13 +639,13 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
             ),
             const SizedBox(height: 28),
             GradientButton(
-              label: 'Pay \$${duration.price}.00 and host event',
+              label: 'Pay \$${_hostPrice.toStringAsFixed(2)} and host event',
               onPressed: _pay,
             ),
             const SizedBox(height: 16),
-            Row(
+            const Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Icon(Icons.shield_outlined, size: 14, color: Color(0xFF9E9E9E)),
                 SizedBox(width: 6),
                 Text(
@@ -672,6 +655,60 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
               ],
             ),
             const SizedBox(height: 36),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHostPlanTile((String, String, String, double, String) plan) {
+    final sel = _hostPlan == plan.$1;
+    return GestureDetector(
+      onTap: () => setState(() => _hostPlan = plan.$1),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: sel ? const Color(0xFFFFF0F2) : const Color(0xFFF5F5F5),
+          borderRadius: BorderRadius.circular(14),
+          border: sel ? Border.all(color: const Color(0xFFE26E80), width: 1.5) : null,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              sel ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+              size: 20,
+              color: sel ? const Color(0xFFE26E80) : const Color(0xFF9E9E9E),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    plan.$2,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1A1A1A),
+                    ),
+                  ),
+                  Text(
+                    plan.$3,
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF9E9E9E)),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '\$${plan.$4.toStringAsFixed(2)}${plan.$5}',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: sel ? const Color(0xFFE26E80) : const Color(0xFF1A1A1A),
+              ),
+            ),
           ],
         ),
       ),
@@ -814,22 +851,6 @@ class _ExpiryFormatter extends TextInputFormatter {
 // Shared widgets
 // ---------------------------------------------------------------------------
 
-class _EventLogo extends StatelessWidget {
-  const _EventLogo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 64,
-      height: 64,
-      decoration: BoxDecoration(
-        color: const Color(0xFFFCE4EC),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: const Icon(Icons.celebration_rounded, color: Color(0xFFE26E80), size: 30),
-    );
-  }
-}
 
 class _StepBadge extends StatelessWidget {
   const _StepBadge({required this.step});
@@ -969,7 +990,7 @@ class _DropdownTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         onChanged: onChanged,
         icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF9E9E9E)),
         decoration: InputDecoration(

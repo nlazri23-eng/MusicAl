@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../config/dev_users.dart';
@@ -35,7 +37,11 @@ class AuthProvider extends ChangeNotifier {
         }
         _currentUser = null;
       } else {
-        _currentUser = await _userRepository.getUserById(fbUser.uid);
+        try {
+          _currentUser = await _userRepository.getUserById(fbUser.uid);
+        } catch (_) {
+          _currentUser = null;
+        }
       }
       notifyListeners();
     });
@@ -63,8 +69,10 @@ class AuthProvider extends ChangeNotifier {
         username: username,
       );
       _error = null;
+    } on FirebaseException catch (e) {
+      _error = _friendlyAuthError(e.code);
     } catch (e) {
-      _error = e.toString();
+      _error = 'Something went wrong. Please try again.';
     } finally {
       _setLoading(false);
     }
@@ -81,8 +89,10 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       _error = null;
+    } on FirebaseException catch (e) {
+      _error = _friendlyAuthError(e.code);
     } catch (e) {
-      _error = e.toString();
+      _error = 'Something went wrong. Please try again.';
     } finally {
       _setLoading(false);
     }
@@ -144,6 +154,22 @@ class AuthProvider extends ChangeNotifier {
     _loading = value;
     notifyListeners();
   }
+
+  static String _friendlyAuthError(String code) => switch (code) {
+        // Auth errors
+        'email-already-in-use' => 'An account with this email already exists.',
+        'invalid-email' => 'Please enter a valid email address.',
+        'weak-password' => 'Password must be at least 6 characters.',
+        'user-not-found' => 'No account found with this email.',
+        'wrong-password' || 'invalid-credential' => 'Incorrect email or password.',
+        'user-disabled' => 'This account has been disabled.',
+        'too-many-requests' => 'Too many attempts. Please try again later.',
+        'network-request-failed' => 'No internet connection. Please try again.',
+        // Firestore errors
+        'permission-denied' => 'Account created but profile could not be saved. Please contact support.',
+        'unavailable' => 'Service temporarily unavailable. Please try again.',
+        _ => 'Something went wrong. Please try again.',
+      };
 
   RegisteredUser _devUserForRole(String roleName) => switch (roleName) {
         'businessOwner' => DevUsers.businessOwner,

@@ -31,9 +31,10 @@ const _announcementEmojis = [
 ];
 
 class _PollData {
-  const _PollData({required this.question, required this.options});
+  const _PollData({required this.question, required this.options, this.emoji = ''});
   final String question;
   final List<String> options;
+  final String emoji;
 }
 
 class _ScheduleItem {
@@ -98,10 +99,12 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
 
   // Hub – polls
   final List<_PollData> _polls = [
-    const _PollData(question: 'What should we play next — karaoke or charades?', options: ['Karaoke', 'Charades']),
-    const _PollData(question: 'Should we order more snacks?', options: ['Yes!', 'No']),
+    const _PollData(question: 'What should we play next — karaoke or charades?', options: ['Karaoke', 'Charades'], emoji: '🎤'),
+    const _PollData(question: 'Should we order more snacks?', options: ['Yes!', 'No'], emoji: '🍕'),
   ];
   bool _showAddPoll = false;
+  int? _editingPollIndex;
+  String _pollEmoji = '';
   final _pollQuestionCtrl = TextEditingController();
   final List<TextEditingController> _pollOptionCtrls = [
     TextEditingController(),
@@ -117,6 +120,7 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
     const _ScheduleItem(time: '1:00 AM', title: 'Last Song', description: 'Make your final vote count!'),
   ];
   bool _showAddSchedule = false;
+  int? _editingScheduleIndex;
   TimeOfDay? _scheduleTime;
   final _scheduleTitleCtrl = TextEditingController();
   final _scheduleDescCtrl = TextEditingController();
@@ -185,6 +189,104 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
     });
   }
 
+  void _editAnnouncement(int index) {
+    final a = _announcements[index];
+    final ctrl = TextEditingController(text: a.message);
+    String emoji = a.emoji;
+    showDialog(
+      context: context,
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          title: const Text(
+            'Edit Announcement',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF1A1A1A)),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: _announcementEmojis.map((e) {
+                  final sel = e == emoji;
+                  return GestureDetector(
+                    onTap: () => setDialogState(() => emoji = emoji == e ? '' : e),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 120),
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: sel ? const Color(0xFFFCE4EC) : const Color(0xFFF5F5F5),
+                        borderRadius: BorderRadius.circular(10),
+                        border: sel ? Border.all(color: const Color(0xFFE26E80), width: 1.5) : null,
+                      ),
+                      child: Center(child: Text(e, style: const TextStyle(fontSize: 20))),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: ctrl,
+                maxLines: 3,
+                style: const TextStyle(fontSize: 14, color: Color(0xFF1A1A1A)),
+                decoration: InputDecoration(
+                  hintText: 'Announcement message...',
+                  hintStyle: const TextStyle(fontSize: 14, color: Color(0xFFBBBBBB)),
+                  filled: true,
+                  fillColor: const Color(0xFFF5F5F5),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                  contentPadding: const EdgeInsets.all(14),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: const BorderSide(color: Color(0xFFE0E0E0)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Text('Cancel', style: TextStyle(color: Color(0xFF9E9E9E))),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final text = ctrl.text.trim();
+                        if (text.isEmpty) return;
+                        setState(() {
+                          _announcements[index] = _AnnouncementData(message: text, timeAgo: a.timeAgo, emoji: emoji);
+                        });
+                        Navigator.pop(ctx);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE26E80),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Text('Save', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ).then((_) => ctrl.dispose());
+  }
+
+  void _deleteAnnouncement(int index) => setState(() => _announcements.removeAt(index));
+
   // ---- Hub – polls ---------------------------------------------------------
 
   void _addPollOption() {
@@ -209,18 +311,50 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
         .where((s) => s.isNotEmpty)
         .toList();
     if (question.isEmpty || options.length < 2) return;
-    final newPoll = _PollData(question: question, options: options);
+    final newPoll = _PollData(question: question, options: options, emoji: _pollEmoji);
+    final editIdx = _editingPollIndex;
     _resetPollForm();
     setState(() {
-      _polls.add(newPoll);
+      if (editIdx != null) {
+        _polls[editIdx] = newPoll;
+        _editingPollIndex = null;
+      } else {
+        _polls.add(newPoll);
+      }
       _showAddPoll = false;
+      _pollEmoji = '';
     });
   }
 
   void _cancelPoll() {
     _resetPollForm();
-    setState(() => _showAddPoll = false);
+    setState(() {
+      _showAddPoll = false;
+      _editingPollIndex = null;
+      _pollEmoji = '';
+    });
   }
+
+  void _editPoll(int index) {
+    final poll = _polls[index];
+    _pollQuestionCtrl.text = poll.question;
+    while (_pollOptionCtrls.length > poll.options.length) {
+      _pollOptionCtrls.removeLast();
+    }
+    while (_pollOptionCtrls.length < poll.options.length) {
+      _pollOptionCtrls.add(TextEditingController());
+    }
+    for (int i = 0; i < poll.options.length; i++) {
+      _pollOptionCtrls[i].text = poll.options[i];
+    }
+    setState(() {
+      _editingPollIndex = index;
+      _showAddPoll = true;
+      _pollEmoji = poll.emoji;
+    });
+  }
+
+  void _deletePoll(int index) => setState(() => _polls.removeAt(index));
 
   // ---- Schedule ------------------------------------------------------------
 
@@ -279,12 +413,19 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
 
   void _addScheduleItem() {
     if (_scheduleTime == null || _scheduleTitleCtrl.text.trim().isEmpty) return;
+    final item = _ScheduleItem(
+      time: _formattedScheduleTime,
+      title: _scheduleTitleCtrl.text.trim(),
+      description: _scheduleDescCtrl.text.trim(),
+    );
+    final editIdx = _editingScheduleIndex;
     setState(() {
-      _scheduleItems.add(_ScheduleItem(
-        time: _formattedScheduleTime,
-        title: _scheduleTitleCtrl.text.trim(),
-        description: _scheduleDescCtrl.text.trim(),
-      ));
+      if (editIdx != null) {
+        _scheduleItems[editIdx] = item;
+        _editingScheduleIndex = null;
+      } else {
+        _scheduleItems.add(item);
+      }
       _scheduleItems.sort((a, b) => _compareScheduleTimes(a.time, b.time));
       _showAddSchedule = false;
       _scheduleTime = null;
@@ -313,11 +454,33 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
   void _cancelAddSchedule() {
     setState(() {
       _showAddSchedule = false;
+      _editingScheduleIndex = null;
       _scheduleTime = null;
       _scheduleTitleCtrl.clear();
       _scheduleDescCtrl.clear();
     });
   }
+
+  void _editScheduleItem(int index) {
+    final item = _scheduleItems[index];
+    _scheduleTitleCtrl.text = item.title;
+    _scheduleDescCtrl.text = item.description;
+    try {
+      final parts = item.time.split(' ');
+      final tp = parts[0].split(':');
+      int h = int.parse(tp[0]);
+      final int m = int.parse(tp[1]);
+      if (parts[1] == 'PM' && h != 12) h += 12;
+      if (parts[1] == 'AM' && h == 12) h = 0;
+      _scheduleTime = TimeOfDay(hour: h, minute: m);
+    } catch (_) {}
+    setState(() {
+      _editingScheduleIndex = index;
+      _showAddSchedule = true;
+    });
+  }
+
+  void _deleteScheduleItem(int index) => setState(() => _scheduleItems.removeAt(index));
 
   void _endEvent() {
     showDialog(
@@ -383,6 +546,48 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // ---- Atmosphere row ------------------------------------------------------
+
+  Widget _buildAtmosphereRow(List<String> vibes) {
+    const grad = LinearGradient(colors: [Color(0xFFE26E80), Color(0xFFD2A756)]);
+    return Row(
+      children: [
+        const Text(
+          'SUGGESTED VIBE',
+          style: TextStyle(
+            fontSize: 11, fontWeight: FontWeight.w700,
+            color: Color(0xFF1A1A1A), letterSpacing: 1.4,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: vibes.map((v) => Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Container(
+                  padding: const EdgeInsets.all(1.5),
+                  decoration: BoxDecoration(gradient: grad, borderRadius: BorderRadius.circular(22)),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20.5)),
+                    child: ShaderMask(
+                      shaderCallback: (b) => grad.createShader(b),
+                      blendMode: BlendMode.srcIn,
+                      child: Text(v, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                    ),
+                  ),
+                ),
+              )).toList(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -596,6 +801,8 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
           onPressed: _suggestSong,
           icon: const Icon(Icons.add, color: Colors.white, size: 18),
         ),
+        const SizedBox(height: 16),
+        _buildAtmosphereRow(['Party']),
         const SizedBox(height: 20),
         const Text(
           'UP NEXT',
@@ -721,8 +928,15 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
         if (_announcements.isEmpty)
           const _EmptyPlaceholder(icon: Icons.campaign_outlined, text: 'No announcements yet')
         else
-          ..._announcements.map(
-            (a) => _AnnouncementItem(message: a.message, timeAgo: a.timeAgo, emoji: a.emoji),
+          ..._announcements.asMap().entries.map(
+            (e) => _AnnouncementItem(
+              message: e.value.message,
+              timeAgo: e.value.timeAgo,
+              emoji: e.value.emoji,
+              isHost: isHost,
+              onEdit: () => _editAnnouncement(e.key),
+              onDelete: () => _deleteAnnouncement(e.key),
+            ),
           ),
         const SizedBox(height: 24),
         Row(
@@ -753,6 +967,9 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
             canAddOption: _pollOptionCtrls.length < 5,
             onAddOption: _addPollOption,
             onCreate: _createPoll,
+            actionLabel: _editingPollIndex != null ? 'Save changes' : 'Create poll',
+            selectedEmoji: _pollEmoji,
+            onEmojiChanged: (e) => setState(() => _pollEmoji = _pollEmoji == e ? '' : e),
           ),
         ],
         const SizedBox(height: 12),
@@ -767,6 +984,10 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
                 question: e.value.question,
                 options: e.value.options,
                 initialVotes: List.filled(e.value.options.length, 0),
+                emoji: e.value.emoji,
+                isHost: isHost,
+                onEdit: () => _editPoll(e.key),
+                onDelete: () => _deletePoll(e.key),
               ),
             ),
           ),
@@ -808,6 +1029,7 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
             titleCtrl: _scheduleTitleCtrl,
             descCtrl: _scheduleDescCtrl,
             onAdd: _addScheduleItem,
+            actionLabel: _editingScheduleIndex != null ? 'Save changes' : 'Add to schedule',
           ),
         ],
         const SizedBox(height: 12),
@@ -818,7 +1040,14 @@ class _EventRoomScreenState extends State<EventRoomScreen> {
             subtitle: 'Add timeline moments for your guests.',
           )
         else
-          ..._scheduleItems.map((item) => _ScheduleRow(item: item)),
+          ..._scheduleItems.asMap().entries.map(
+            (e) => _ScheduleRow(
+              item: e.value,
+              isHost: isHost,
+              onEdit: () => _editScheduleItem(e.key),
+              onDelete: () => _deleteScheduleItem(e.key),
+            ),
+          ),
         if (isHost) ...[
           const SizedBox(height: 24),
           OutlinedButton.icon(
@@ -885,7 +1114,7 @@ class _Header extends StatelessWidget {
                             colors: [Color(0xFFE26E80), Color(0xFFD2A756)],
                           ).createShader(bounds),
                           child: const Text(
-                            'musiCAL',
+                            'MusicAL',
                             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
                           ),
                         ),
@@ -1085,8 +1314,11 @@ class _SongRow extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _ScheduleRow extends StatelessWidget {
-  const _ScheduleRow({required this.item});
+  const _ScheduleRow({required this.item, this.isHost = false, this.onEdit, this.onDelete});
   final _ScheduleItem item;
+  final bool isHost;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -1121,6 +1353,17 @@ class _ScheduleRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (isHost) ...[
+              GestureDetector(
+                onTap: onEdit,
+                child: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF9E9E9E)),
+              ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: onDelete,
+                child: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFBDBDBD)),
+              ),
+            ],
           ],
         ),
       ),
@@ -1165,10 +1408,20 @@ class _SectionHeader extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _AnnouncementItem extends StatelessWidget {
-  const _AnnouncementItem({required this.message, required this.timeAgo, required this.emoji});
+  const _AnnouncementItem({
+    required this.message,
+    required this.timeAgo,
+    required this.emoji,
+    this.isHost = false,
+    this.onEdit,
+    this.onDelete,
+  });
   final String message;
   final String timeAgo;
   final String emoji;
+  final bool isHost;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -1217,6 +1470,23 @@ class _AnnouncementItem extends StatelessWidget {
                 ),
               ),
             ),
+            if (isHost)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
+                child: Column(
+                  children: [
+                    GestureDetector(
+                      onTap: onEdit,
+                      child: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF9E9E9E)),
+                    ),
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      onTap: onDelete,
+                      child: const Icon(Icons.delete_outline_rounded, size: 16, color: Color(0xFFBDBDBD)),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -1229,10 +1499,23 @@ class _AnnouncementItem extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _PollItem extends StatefulWidget {
-  const _PollItem({super.key, required this.question, required this.options, required this.initialVotes});
+  const _PollItem({
+    super.key,
+    required this.question,
+    required this.options,
+    required this.initialVotes,
+    this.emoji = '',
+    this.isHost = false,
+    this.onEdit,
+    this.onDelete,
+  });
   final String question;
   final List<String> options;
   final List<int> initialVotes;
+  final String emoji;
+  final bool isHost;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   State<_PollItem> createState() => _PollItemState();
@@ -1249,10 +1532,17 @@ class _PollItemState extends State<_PollItem> {
   }
 
   void _vote(int index) {
-    if (_selected != -1) return;
     setState(() {
-      _votes[index]++;
-      _selected = index;
+      if (_selected == index) {
+        // deselect
+        _votes[index]--;
+        _selected = -1;
+      } else {
+        // switch or first vote
+        if (_selected != -1) _votes[_selected]--;
+        _votes[index]++;
+        _selected = index;
+      }
     });
   }
 
@@ -1268,9 +1558,30 @@ class _PollItemState extends State<_PollItem> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.question,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1A1A1A)),
+          Row(
+            children: [
+              if (widget.emoji.isNotEmpty) ...[
+                Text(widget.emoji, style: const TextStyle(fontSize: 18)),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Text(
+                  widget.question,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1A1A1A)),
+                ),
+              ),
+              if (widget.isHost) ...[
+                GestureDetector(
+                  onTap: widget.onEdit,
+                  child: const Icon(Icons.edit_outlined, size: 17, color: Color(0xFF9E9E9E)),
+                ),
+                const SizedBox(width: 10),
+                GestureDetector(
+                  onTap: widget.onDelete,
+                  child: const Icon(Icons.delete_outline_rounded, size: 17, color: Color(0xFFBDBDBD)),
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 12),
           ...List.generate(widget.options.length, (i) {
@@ -1279,7 +1590,7 @@ class _PollItemState extends State<_PollItem> {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: GestureDetector(
-                onTap: hasVoted ? null : () => _vote(i),
+                onTap: () => _vote(i),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
@@ -1391,12 +1702,23 @@ class _PollCreateForm extends StatelessWidget {
     required this.canAddOption,
     required this.onAddOption,
     required this.onCreate,
+    this.actionLabel = 'Create poll',
+    this.selectedEmoji = '',
+    this.onEmojiChanged,
   });
   final TextEditingController questionCtrl;
   final List<TextEditingController> optionCtrls;
   final bool canAddOption;
   final VoidCallback onAddOption;
   final VoidCallback onCreate;
+  final String actionLabel;
+  final String selectedEmoji;
+  final ValueChanged<String>? onEmojiChanged;
+
+  static const _emojis = [
+    '🎉', '🎤', '🎵', '🍕', '🍻', '🎂', '💃', '🕺',
+    '🏆', '🔥', '❤️', '✨', '🙌', '😂', '🎊', '⚡',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -1406,6 +1728,28 @@ class _PollCreateForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: _emojis.map((e) {
+              final sel = e == selectedEmoji;
+              return GestureDetector(
+                onTap: () => onEmojiChanged?.call(e),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 120),
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: sel ? const Color(0xFFFCE4EC) : const Color(0xFFF5F5F5),
+                    borderRadius: BorderRadius.circular(10),
+                    border: sel ? Border.all(color: const Color(0xFFE26E80), width: 1.5) : null,
+                  ),
+                  child: Center(child: Text(e, style: const TextStyle(fontSize: 19))),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 10),
           _InlineTextField(controller: questionCtrl, hint: 'What should we play next?'),
           const SizedBox(height: 10),
           ...List.generate(
@@ -1442,7 +1786,7 @@ class _PollCreateForm extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(child: GradientButton(label: 'Create poll', onPressed: onCreate)),
+              Expanded(child: GradientButton(label: actionLabel, onPressed: onCreate)),
             ],
           ),
         ],
@@ -1462,12 +1806,14 @@ class _ScheduleAddForm extends StatelessWidget {
     required this.titleCtrl,
     required this.descCtrl,
     required this.onAdd,
+    this.actionLabel = 'Add to schedule',
   });
   final String time;
   final VoidCallback onPickTime;
   final TextEditingController titleCtrl;
   final TextEditingController descCtrl;
   final VoidCallback onAdd;
+  final String actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -1501,7 +1847,7 @@ class _ScheduleAddForm extends StatelessWidget {
           const SizedBox(height: 10),
           _InlineTextField(controller: descCtrl, hint: 'Description (optional)'),
           const SizedBox(height: 14),
-          GradientButton(label: 'Add to schedule', onPressed: onAdd),
+          GradientButton(label: actionLabel, onPressed: onAdd),
         ],
       ),
     );

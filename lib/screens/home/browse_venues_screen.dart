@@ -262,7 +262,7 @@ class _BrowseVenuesScreenState extends State<BrowseVenuesScreen> {
                 _AppLogo(),
                 SizedBox(width: 8),
                 Text(
-                  'musiCAL',
+                  'MusicAL',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,

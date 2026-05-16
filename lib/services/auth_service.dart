@@ -35,7 +35,13 @@ class AuthService {
       phone: phone,
       username: username,
     );
-    await _userRepository.createUser(user);
+    try {
+      await _userRepository.createUser(user);
+    } catch (e) {
+      // Roll back the Auth account so the email is not permanently locked out.
+      await credential.user!.delete();
+      rethrow;
+    }
     return user;
   }
 

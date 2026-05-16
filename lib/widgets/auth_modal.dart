@@ -113,7 +113,7 @@ class _LoginFormState extends State<_LoginForm> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Log in to your musiCAL account',
+              'Log in to your MusicAL account',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
             ),
@@ -258,7 +258,7 @@ class _SignUpFormState extends State<_SignUpForm> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Join musiCAL and start earning rewards',
+              'Join MusicAL and start earning rewards',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
             ),

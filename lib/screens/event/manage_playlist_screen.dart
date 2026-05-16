@@ -11,6 +11,11 @@ const _allGenres = [
   'Indie', 'Soul', 'Funk', 'House',
 ];
 
+const _allVibes = [
+  'Chill', 'Energetic', 'Happy', 'Romantic', 'Party',
+  'Relaxed', 'Upbeat', 'Mellow', 'Hype', 'Focus', 'Feel-Good', 'Late Night',
+];
+
 class _PendingSong {
   _PendingSong({
     required this.title,
@@ -49,9 +54,12 @@ class ManagePlaylistScreen extends StatefulWidget {
 }
 
 class _ManagePlaylistScreenState extends State<ManagePlaylistScreen> {
+  // Vibe
+  final Set<String> _selectedVibes = {'Chill'};
+  String? _customVibe;
+
   // Settings
   bool _requireApproval = true;
-  bool _allowSuggestions = true;
 
   // Genre blacklist
   final Set<String> _blockedGenres = {};
@@ -161,6 +169,8 @@ class _ManagePlaylistScreenState extends State<ManagePlaylistScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Column(
                   children: [
+                    _buildMusicVibe(),
+                    const SizedBox(height: 14),
                     _buildSettingsCard(),
                     const SizedBox(height: 14),
                     _buildGenreBlacklist(),
@@ -217,6 +227,159 @@ class _ManagePlaylistScreenState extends State<ManagePlaylistScreen> {
     );
   }
 
+  Widget _buildMusicVibe() {
+    return _SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _CardSectionHeader(icon: Icons.music_note_rounded, label: 'Music Vibe'),
+          const SizedBox(height: 4),
+          const Text(
+            'Set the atmosphere for your room',
+            style: TextStyle(fontSize: 13, color: Color(0xFF9E9E9E)),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ..._allVibes.map((vibe) {
+                final selected = _selectedVibes.contains(vibe);
+                return GestureDetector(
+                  onTap: () => setState(() {
+                    if (selected) {
+                      _selectedVibes.remove(vibe);
+                    } else {
+                      _selectedVibes.add(vibe);
+                    }
+                  }),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: selected ? const Color(0xFFFCE4EC) : const Color(0xFFF5F5F5),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: selected ? const Color(0xFFE26E80) : Colors.transparent,
+                      ),
+                    ),
+                    child: Text(
+                      vibe,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                        color: selected ? const Color(0xFFE26E80) : const Color(0xFF5E5E5E),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              if (_customVibe != null)
+                GestureDetector(
+                  onTap: () => setState(() {
+                    if (_selectedVibes.contains(_customVibe)) {
+                      _selectedVibes.remove(_customVibe);
+                    } else {
+                      _selectedVibes.add(_customVibe!);
+                    }
+                  }),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+                    decoration: BoxDecoration(
+                      color: _selectedVibes.contains(_customVibe) ? const Color(0xFFFCE4EC) : const Color(0xFFF5F5F5),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: _selectedVibes.contains(_customVibe) ? const Color(0xFFE26E80) : Colors.transparent,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _customVibe!,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: _selectedVibes.contains(_customVibe) ? FontWeight.w600 : FontWeight.normal,
+                            color: _selectedVibes.contains(_customVibe) ? const Color(0xFFE26E80) : const Color(0xFF5E5E5E),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        GestureDetector(
+                          onTap: () => setState(() {
+                            _selectedVibes.remove(_customVibe);
+                            _customVibe = null;
+                          }),
+                          child: const Icon(Icons.close_rounded, size: 14, color: Color(0xFF9E9E9E)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              GestureDetector(
+                onTap: () async {
+                  final ctrl = TextEditingController();
+                  final result = await showDialog<String>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      title: const Text('Custom vibe', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      content: TextField(
+                        controller: ctrl,
+                        autofocus: true,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(
+                          hintText: 'e.g. Sunday Morning',
+                          filled: true,
+                          fillColor: const Color(0xFFF5F5F5),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+                      ),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+                          child: const Text('Add', style: TextStyle(color: Color(0xFFE26E80), fontWeight: FontWeight.w700)),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (result != null && result.isNotEmpty) {
+                    setState(() {
+                      if (_customVibe != null) _selectedVibes.remove(_customVibe);
+                      _customVibe = result;
+                      _selectedVibes.add(result);
+                    });
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F5F5),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.transparent),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.add_rounded, size: 15, color: Color(0xFF9E9E9E)),
+                      SizedBox(width: 4),
+                      Text('Custom', style: TextStyle(fontSize: 13, color: Color(0xFF9E9E9E))),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSettingsCard() {
     return _SectionCard(
       child: Column(
@@ -231,18 +394,6 @@ class _ManagePlaylistScreenState extends State<ManagePlaylistScreen> {
             subtitle: 'Review suggestions before they join the queue',
             value: _requireApproval,
             onChanged: (v) => setState(() => _requireApproval = v),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 2),
-            child: Divider(height: 24),
-          ),
-          _SettingsRow(
-            icon: Icons.queue_music_rounded,
-            iconColor: const Color(0xFFE26E80),
-            title: 'Allow guest suggestions',
-            subtitle: 'Let guests suggest songs from the queue tab',
-            value: _allowSuggestions,
-            onChanged: (v) => setState(() => _allowSuggestions = v),
           ),
         ],
       ),

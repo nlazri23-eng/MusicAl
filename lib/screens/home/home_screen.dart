@@ -15,130 +15,136 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F8F8),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            children: [
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: () => showAuthModal(context),
-                  child: Consumer<AuthProvider>(
-                    builder: (_, auth, __) => Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: auth.isAuthenticated ? const Color(0xFFE26E80) : Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFE0E0E0)),
-                      ),
-                      child: Icon(
-                        auth.isAuthenticated ? Icons.person : Icons.person_outline,
-                        size: 20,
-                        color: auth.isAuthenticated ? Colors.white : const Color(0xFF1A1A1A),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: GestureDetector(
+                        onTap: () => showAuthModal(context),
+                        child: Consumer<AuthProvider>(
+                          builder: (_, auth, __) => Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: auth.isAuthenticated ? const Color(0xFFE26E80) : Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: const Color(0xFFE0E0E0)),
+                            ),
+                            child: Icon(
+                              auth.isAuthenticated ? Icons.person : Icons.person_outline,
+                              size: 20,
+                              color: auth.isAuthenticated ? Colors.white : const Color(0xFF1A1A1A),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 24),
+                    Container(
+                      width: 90,
+                      height: 90,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'MusicAL',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Tune in to more than Music',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Color(0xFF9E9E9E),
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                    _ActionCard(
+                      iconBackgroundColor: const Color(0xFFFDE8EC),
+                      icon: const Icon(Icons.music_note_rounded, color: Color(0xFFE8697A), size: 24),
+                      title: 'Join a room',
+                      subtitle: 'Scan. Vote. Vibe.',
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.joinRoom),
+                      hoverGradient: const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Color(0xFFFBDEE3), Color(0xFFFFF0E4)],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _ActionCard(
+                      iconBackgroundColor: const Color(0xFFFAF5EA),
+                      icon: const Icon(Icons.celebration_rounded, color: Color(0xFF1C1C1C), size: 24),
+                      title: 'Host an event',
+                      subtitle: 'Your party, your playlist.',
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.eventCreate),
+                      hoverGradient: const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Color(0xFFF5EBD8), Color(0xFFFBEBEB)],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _ActionCard(
+                      iconBackgroundColor: const Color(0xFFFDE8EC),
+                      icon: const Icon(Icons.storefront_rounded, color: Color(0xFFE8697A), size: 24),
+                      title: 'Create a room',
+                      subtitle: 'Let your crowd take the stage.',
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.signup),
+                      hoverGradient: const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Color(0xFFFBDEE3), Color(0xFFFFF0E4)],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    DevQuickLogin(
+                      onLogin: (user) {
+                        switch (user.role) {
+                          case UserRole.platformAdmin:
+                            Navigator.pushNamed(context, AppRoutes.adminPanel);
+                          case UserRole.eventOrganizer:
+                            Navigator.pushNamed(
+                              context,
+                              AppRoutes.eventRoom,
+                              arguments: {
+                                'roomCode': 'EVT001',
+                                'eventTitle': "Sam's Birthday Bash",
+                                'isHost': true,
+                              },
+                            );
+                          default:
+                            break;
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
-              Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'MusicAL',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Tune in to more than Music',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Color(0xFF9E9E9E),
-                ),
-              ),
-              const SizedBox(height: 40),
-              _ActionCard(
-                iconBackgroundColor: const Color(0xFFFDE8EC),
-                icon: const Icon(Icons.music_note_rounded, color: Color(0xFFE8697A), size: 24),
-                title: 'Join a room',
-                subtitle: 'Scan. Vote. Vibe.',
-                onTap: () => Navigator.pushNamed(context, AppRoutes.joinRoom),
-                hoverGradient: const LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [Color(0xFFFBDEE3), Color(0xFFFFF0E4)],
-                ),
-              ),
-              const SizedBox(height: 14),
-              _ActionCard(
-                iconBackgroundColor: const Color(0xFFFAF5EA),
-                icon: const Icon(Icons.celebration_rounded, color: Color(0xFF1C1C1C), size: 24),
-                title: 'Host an event',
-                subtitle: 'Your party, your playlist.',
-                onTap: () => Navigator.pushNamed(context, AppRoutes.eventCreate),
-                hoverGradient: const LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [Color(0xFFF5EBD8), Color(0xFFFBEBEB)],
-                ),
-              ),
-              const SizedBox(height: 14),
-              const _ActionCard(
-                iconBackgroundColor: Color(0xFFFDE8EC),
-                icon: Icon(Icons.storefront_rounded, color: Color(0xFFE8697A), size: 24),
-                title: 'Create a room',
-                subtitle: 'Let your crowd take the stage.',
-                onTap: null,
-                hoverGradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [Color(0xFFFBDEE3), Color(0xFFFFF0E4)],
-                ),
-              ),
-              const SizedBox(height: 20),
-              DevQuickLogin(
-                onLogin: (user) {
-                  switch (user.role) {
-                    case UserRole.platformAdmin:
-                      Navigator.pushNamed(context, AppRoutes.adminPanel);
-                    case UserRole.businessOwner:
-                      Navigator.pushNamed(context, AppRoutes.businessDashboard);
-                    case UserRole.eventOrganizer:
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.eventRoom,
-                        arguments: {
-                          'roomCode': 'EVT001',
-                          'eventTitle': "Sam's Birthday Bash",
-                          'isHost': true,
-                        },
-                      );
-                    default:
-                      break;
-                  }
-                },
-              ),
-              const Spacer(),
-              GradientButton(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+              child: GradientButton(
                 label: 'Browse nearby venues',
                 onPressed: () => Navigator.pushNamed(context, AppRoutes.browseVenues),
                 icon: const Icon(Icons.location_on_outlined, color: Colors.white, size: 18),
               ),
-              const SizedBox(height: 32),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

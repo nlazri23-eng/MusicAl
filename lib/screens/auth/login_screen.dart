@@ -37,17 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (!mounted) return;
 
-    if (auth.error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(auth.error!),
-          backgroundColor: const Color(0xFFE26E80),
-        ),
-      );
-      return;
-    }
-
-    _navigateByRole(auth);
+    if (auth.error == null) _navigateByRole(auth);
   }
 
   void _navigateByRole(AuthProvider auth) {
@@ -66,7 +56,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loading = context.watch<AuthProvider>().loading;
+    final auth = context.watch<AuthProvider>();
+    final loading = auth.loading;
+    final error = auth.error;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F8F8),
@@ -129,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Log in to your musiCAL account',
+                  'Log in to your MusicAL account',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
                 ),
@@ -206,6 +198,29 @@ class _LoginScreenState extends State<LoginScreen> {
                       )
                     : GradientButton(label: 'Log In', onPressed: _submit),
 
+                if (error != null) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFEDED),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE26E80).withValues(alpha: 0.4)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.error_outline_rounded, color: Color(0xFFE26E80), size: 18),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            error,
+                            style: const TextStyle(fontSize: 13, color: Color(0xFFE26E80)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
 
                 // Sign up link
