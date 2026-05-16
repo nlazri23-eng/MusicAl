@@ -14,6 +14,9 @@ class RoomService {
     required String ownerId,
     required String roomCode,
     required VenueMode mode,
+    SpotifyQueueMode spotifyQueueMode = SpotifyQueueMode.open,
+    String? spotifyPlaylistId,
+    String? spotifyPlaylistName,
   }) async {
     final room = VenueRoom(
       roomId: roomId,
@@ -21,6 +24,9 @@ class RoomService {
       ownerId: ownerId,
       roomCode: roomCode,
       mode: mode,
+      spotifyQueueMode: spotifyQueueMode,
+      spotifyPlaylistId: spotifyPlaylistId,
+      spotifyPlaylistName: spotifyPlaylistName,
     );
     await _roomRepository.createRoom(room);
     return room;

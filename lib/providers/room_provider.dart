@@ -49,6 +49,9 @@ class RoomProvider extends ChangeNotifier {
     required String ownerId,
     required String roomCode,
     required VenueMode mode,
+    SpotifyQueueMode spotifyQueueMode = SpotifyQueueMode.open,
+    String? spotifyPlaylistId,
+    String? spotifyPlaylistName,
   }) async {
     _setLoading(true);
     try {
@@ -58,6 +61,9 @@ class RoomProvider extends ChangeNotifier {
         ownerId: ownerId,
         roomCode: roomCode,
         mode: mode,
+        spotifyQueueMode: spotifyQueueMode,
+        spotifyPlaylistId: spotifyPlaylistId,
+        spotifyPlaylistName: spotifyPlaylistName,
       );
       _error = null;
     } catch (e) {
@@ -71,6 +77,9 @@ class RoomProvider extends ChangeNotifier {
     required String name,
     required String ownerId,
     required VenueMode mode,
+    SpotifyQueueMode spotifyQueueMode = SpotifyQueueMode.open,
+    String? spotifyPlaylistId,
+    String? spotifyPlaylistName,
   }) async {
     await createVenueRoom(
       roomId: _newId('room'),
@@ -78,6 +87,9 @@ class RoomProvider extends ChangeNotifier {
       ownerId: ownerId,
       roomCode: _newCode(),
       mode: mode,
+      spotifyQueueMode: spotifyQueueMode,
+      spotifyPlaylistId: spotifyPlaylistId,
+      spotifyPlaylistName: spotifyPlaylistName,
     );
   }
 

@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/music_queue.dart';
+import '../../models/spotify_playback_state.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/music_service.dart';
 import '../../services/spotify_auth_service.dart';
+import '../../services/spotify_playback_service.dart';
 import '../../widgets/gradient_button.dart';
 import '../../widgets/song_suggestion_sheet.dart';
 
@@ -102,7 +106,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 12),
-                    _buildNowPlayingCard(),
+                    const _NowPlayingCard(),
                     const SizedBox(height: 16),
                     _buildTabBar(),
                     const SizedBox(height: 16),
@@ -116,88 +120,6 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  // ---- Now Playing card --------------------------------------------------
-
-  Widget _buildNowPlayingCard() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [Color(0xFFE26E80), Color(0xFFD2A756)],
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Album art placeholder
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF5A3A1A),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.person, color: Colors.white54, size: 42),
-              ),
-              const SizedBox(width: 14),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Now Playing',
-                      style: TextStyle(fontSize: 12, color: Colors.white70),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Blinding Lights',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'The Weeknd',
-                      style: TextStyle(fontSize: 14, color: Colors.white70),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          // Progress bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: const LinearProgressIndicator(
-              value: 0.48,
-              backgroundColor: Colors.white30,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-              minHeight: 3,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('1:37', style: TextStyle(fontSize: 11, color: Colors.white70)),
-              Text('3:23', style: TextStyle(fontSize: 11, color: Colors.white70)),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -445,6 +367,163 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
       ],
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Now Playing card — polls Spotify every 5 s
+// ---------------------------------------------------------------------------
+
+class _NowPlayingCard extends StatefulWidget {
+  const _NowPlayingCard();
+
+  @override
+  State<_NowPlayingCard> createState() => _NowPlayingCardState();
+}
+
+class _NowPlayingCardState extends State<_NowPlayingCard> {
+  SpotifyPlaybackState? _state;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _poll();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _poll() async {
+    final auth = context.read<SpotifyAuthService>();
+    final isAuthed = await auth.isAuthenticated(SpotifyUserRole.host);
+    if (!isAuthed || !mounted) return;
+
+    try {
+      final state = await context.read<SpotifyPlaybackService>().getCurrentPlayback();
+      if (mounted) setState(() => _state = state);
+    } catch (_) {
+      // Silent — show placeholder if polling fails
+    }
+  }
+
+  String _formatMs(int ms) {
+    final total = Duration(milliseconds: ms);
+    final m = total.inMinutes.remainder(60).toString().padLeft(1, '0');
+    final s = total.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final track = _state?.currentTrack;
+    final duration = track?.durationMs ?? 0;
+    final progress = _state?.progressMs ?? 0;
+    final progressValue = (duration > 0) ? (progress / duration).clamp(0.0, 1.0) : 0.0;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xFFE26E80), Color(0xFFD2A756)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Album art
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: track?.album.thumbnailUrl != null
+                    ? Image.network(
+                        track!.album.thumbnailUrl!,
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => _artPlaceholder(),
+                      )
+                    : _artPlaceholder(),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _state?.isPlaying == true ? 'Now Playing' : 'Paused',
+                      style: const TextStyle(fontSize: 12, color: Colors.white70),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      track?.name ?? '—',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      track?.artistNames ?? 'No track playing',
+                      style: const TextStyle(fontSize: 14, color: Colors.white70),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progressValue.toDouble(),
+              backgroundColor: Colors.white30,
+              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+              minHeight: 3,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _formatMs(progress),
+                style: const TextStyle(fontSize: 11, color: Colors.white70),
+              ),
+              Text(
+                _formatMs(duration),
+                style: const TextStyle(fontSize: 11, color: Colors.white70),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _artPlaceholder() => Container(
+        width: 72,
+        height: 72,
+        decoration: BoxDecoration(
+          color: const Color(0xFF5A3A1A),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(Icons.music_note, color: Colors.white54, size: 36),
+      );
 }
 
 // ---------------------------------------------------------------------------

@@ -18,6 +18,8 @@ import 'services/loyalty_service.dart';
 import 'services/music_service.dart';
 import 'services/spotify_auth_service.dart';
 import 'services/spotify_search_service.dart';
+import 'services/spotify_playback_service.dart';
+import 'services/spotify_playlist_service.dart';
 
 import 'providers/auth_provider.dart';
 import 'providers/room_provider.dart';
@@ -47,6 +49,12 @@ class CrowDJApp extends StatelessWidget {
     final spotifySearchService = SpotifySearchService(
       authService: spotifyAuthService,
     );
+    final spotifyPlaybackService = SpotifyPlaybackService(
+      authService: spotifyAuthService,
+    );
+    final spotifyPlaylistService = SpotifyPlaylistService(
+      authService: spotifyAuthService,
+    );
 
     return MultiProvider(
       providers: [
@@ -70,6 +78,8 @@ class CrowDJApp extends StatelessWidget {
         Provider.value(value: musicService),
         Provider.value(value: spotifyAuthService),
         Provider.value(value: spotifySearchService),
+        Provider.value(value: spotifyPlaybackService),
+        Provider.value(value: spotifyPlaylistService),
         Provider.value(value: PromotionRepository()),
         Provider.value(value: PaymentRepository()),
       ],

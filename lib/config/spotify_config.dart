@@ -1,10 +1,12 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 class SpotifyConfig {
   SpotifyConfig._();
 
-  /// Register your app at https://developer.spotify.com and paste the Client ID here.
+  /// Loaded from .env at startup. Set SPOTIFY_CLIENT_ID in your .env file.
   /// No Client Secret is needed — we use PKCE (safe for mobile).
-  static const clientId = 'YOUR_SPOTIFY_CLIENT_ID';
-  static const isConfigured = clientId != 'YOUR_SPOTIFY_CLIENT_ID';
+  static String get clientId => dotenv.env['SPOTIFY_CLIENT_ID'] ?? '';
+  static bool get isConfigured => clientId.isNotEmpty;
 
   /// Must match exactly what you register in the Spotify Developer Dashboard.
   static const redirectUri = 'crowdj://spotify-callback';
