@@ -6,7 +6,6 @@ import 'config/theme.dart';
 
 import 'repositories/user_repository.dart';
 import 'repositories/room_repository.dart';
-import 'repositories/business_repository.dart';
 import 'repositories/loyalty_repository.dart';
 import 'repositories/music_repository.dart';
 import 'repositories/promotion_repository.dart';
@@ -23,7 +22,6 @@ import 'services/spotify_playlist_service.dart';
 
 import 'providers/auth_provider.dart';
 import 'providers/room_provider.dart';
-import 'providers/business_provider.dart';
 import 'providers/loyalty_provider.dart';
 
 import 'screens/auth/login_screen.dart';
@@ -36,7 +34,6 @@ class CrowDJApp extends StatelessWidget {
     // Repositories
     final userRepo = UserRepository();
     final roomRepo = RoomRepository();
-    final businessRepo = BusinessRepository();
     final loyaltyRepo = LoyaltyRepository();
     final musicRepo = MusicRepository();
 
@@ -66,9 +63,6 @@ class CrowDJApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => RoomProvider(roomService: roomService),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => BusinessProvider(businessRepository: businessRepo),
         ),
         ChangeNotifierProvider(
           create: (_) => LoyaltyProvider(loyaltyService: loyaltyService),

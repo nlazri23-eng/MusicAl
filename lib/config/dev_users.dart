@@ -1,7 +1,12 @@
 import '../models/user.dart';
 
-/// Static mock users for development only.
-/// These are never used in release builds.
+// ─────────────────────────────────────────────────────────────────────────────
+// DEV MODE — flip to false (or delete this block) before shipping to production.
+// ─────────────────────────────────────────────────────────────────────────────
+const bool kDevMode = true;
+
+/// Hardcoded mock users for each role. Used exclusively by DevQuickLogin.
+/// None of these are referenced in production code paths.
 class DevUsers {
   DevUsers._();
 
@@ -20,6 +25,15 @@ class DevUsers {
     phone: '+1 555 0002',
     username: 'sarahm',
     businessId: 'dev-business-001',
+  );
+
+  static const EventOrganizer eventOrganizer = EventOrganizer(
+    userId: 'dev-organizer-001',
+    fullName: 'Jamie Rivera',
+    email: 'events@crowdj.dev',
+    phone: '+1 555 0004',
+    username: 'jamier',
+    organizationName: 'Dev Events Co.',
   );
 
   static const PlatformAdmin admin = PlatformAdmin(

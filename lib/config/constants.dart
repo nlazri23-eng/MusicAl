@@ -6,7 +6,6 @@ class AppConstants {
   // Firestore collections
   static const String usersCollection = 'users';
   static const String roomsCollection = 'rooms';
-  static const String businessesCollection = 'businesses';
   static const String songsCollection = 'songs';
   static const String loyaltyProgramsCollection = 'loyaltyPrograms';
   static const String loyaltyMembershipsCollection = 'loyaltyMemberships';

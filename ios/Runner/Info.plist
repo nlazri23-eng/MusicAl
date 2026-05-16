@@ -56,5 +56,9 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a profile photo for trainers.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a profile photo for trainers.</string>
 </dict>
 </plist>
