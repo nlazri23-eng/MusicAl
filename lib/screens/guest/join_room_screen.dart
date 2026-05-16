@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../config/routes.dart';
+import '../../models/enums.dart';
+import '../../providers/room_provider.dart';
+import '../../widgets/main_navigation_drawer.dart';
 import '../../widgets/gradient_button.dart';
 
 class JoinRoomScreen extends StatefulWidget {
@@ -9,6 +14,7 @@ class JoinRoomScreen extends StatefulWidget {
 }
 
 class _JoinRoomScreenState extends State<JoinRoomScreen> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _codeController = TextEditingController();
 
   @override
@@ -17,41 +23,113 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
     super.dispose();
   }
 
-  void _joinByCode() {
+  Future<void> _joinByCode() async {
     final code = _codeController.text.trim();
     if (code.isEmpty) return;
-    // TODO: call RoomService.joinByCode(code) via provider
-    Navigator.pushNamed(context, '/guest-room', arguments: {'roomCode': code});
+
+    final rooms = context.read<RoomProvider>();
+    await rooms.joinByCode(code.toUpperCase());
+
+    if (!mounted) return;
+
+    final room = rooms.currentRoom;
+    if (rooms.error != null || room == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(rooms.error ?? 'Room not found.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (room.status == RoomStatus.closed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This room is closed.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    Navigator.pushNamed(
+      context,
+      AppRoutes.guestRoom,
+      arguments: {
+        'roomId': room.roomId,
+        'roomCode': room.roomCode,
+        'roomName': room.name,
+      },
+    );
   }
 
   void _scanQrCode() {
     // TODO: open QR scanner widget
   }
 
+  void _goHome() {
+    Navigator.pushReplacementNamed(context, AppRoutes.home);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      body: SafeArea(
+    final loading = context.watch<RoomProvider>().loading;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goHome();
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: const Color(0xFFF2F2F7),
+        drawer: const MainNavigationDrawer(),
+        body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 16),
-              // Back button
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFE0E0E0)),
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: _goHome,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        size: 18,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
                   ),
-                  child: const Icon(Icons.arrow_back, size: 18, color: Color(0xFF1A1A1A)),
-                ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => _scaffoldKey.currentState?.openDrawer(),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                      ),
+                      child: const Icon(
+                        Icons.menu,
+                        size: 20,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 28),
               // Title
@@ -141,12 +219,13 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
               const SizedBox(height: 14),
               // Join button (muted when empty)
               GradientButton(
-                label: 'Join room',
-                enabled: _codeController.text.trim().isNotEmpty,
+                label: loading ? 'Joining...' : 'Join room',
+                enabled: _codeController.text.trim().isNotEmpty && !loading,
                 onPressed: _joinByCode,
               ),
             ],
           ),
+        ),
         ),
       ),
     );

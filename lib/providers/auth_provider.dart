@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/user.dart';
+import '../models/enums.dart';
 import '../repositories/user_repository.dart';
 import '../services/auth_service.dart';
 
@@ -8,7 +9,7 @@ class AuthProvider extends ChangeNotifier {
   final UserRepository _userRepository;
 
   RegisteredUser? _currentUser;
-  bool _loading = false;
+  bool _loading = true;
   String? _error;
 
   AuthProvider({
@@ -22,6 +23,7 @@ class AuthProvider extends ChangeNotifier {
       } else {
         _currentUser = await _userRepository.getUserById(fbUser.uid);
       }
+      _loading = false;
       notifyListeners();
     });
   }
@@ -37,6 +39,7 @@ class AuthProvider extends ChangeNotifier {
     required String fullName,
     required String phone,
     required String username,
+    UserRole role = UserRole.registeredUser,
   }) async {
     _setLoading(true);
     try {
@@ -46,6 +49,7 @@ class AuthProvider extends ChangeNotifier {
         fullName: fullName,
         phone: phone,
         username: username,
+        role: role,
       );
       _error = null;
     } catch (e) {
@@ -65,6 +69,11 @@ class AuthProvider extends ChangeNotifier {
         email: email,
         password: password,
       );
+      if (_currentUser == null) {
+        await _authService.signOut();
+        _error = 'No app profile found for this account.';
+        return;
+      }
       _error = null;
     } catch (e) {
       _error = e.toString();

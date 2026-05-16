@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../config/routes.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class BusinessDashboard extends StatelessWidget {
   const BusinessDashboard({super.key});
@@ -8,6 +9,7 @@ class BusinessDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Business Dashboard')),
+      drawer: const MainNavigationDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

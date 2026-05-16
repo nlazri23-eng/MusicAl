@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../config/dev_users.dart';
 import '../../config/routes.dart';
-import '../../models/enums.dart';
 import '../../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -43,21 +42,15 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    _navigateByRole(auth);
+    _goToAuthGate();
   }
 
-  void _navigateByRole(AuthProvider auth) {
-    final role = auth.currentUser?.role;
-    switch (role) {
-      case UserRole.platformAdmin:
-        Navigator.pushReplacementNamed(context, AppRoutes.adminPanel);
-      case UserRole.businessOwner:
-        Navigator.pushReplacementNamed(context, AppRoutes.businessDashboard);
-      case UserRole.eventOrganizer:
-        Navigator.pushReplacementNamed(context, AppRoutes.eventCreate);
-      default:
-        Navigator.pushReplacementNamed(context, AppRoutes.joinRoom);
-    }
+  void _goToAuthGate() {
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.authGate,
+      (_) => false,
+    );
   }
 
   @override
@@ -119,16 +112,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   label: 'User — Alex Johnson',
                   color: Colors.blue,
                   onTap: () {
-                    context.read<AuthProvider>().setDevUser(DevUsers.regularUser);
-                    _navigateByRole(context.read<AuthProvider>());
+                    context
+                        .read<AuthProvider>()
+                        .setDevUser(DevUsers.regularUser);
+                    _goToAuthGate();
                   },
                 ),
                 _DevLoginButton(
                   label: 'Business Owner — Sarah Mitchell',
                   color: Colors.orange,
                   onTap: () {
-                    context.read<AuthProvider>().setDevUser(DevUsers.businessOwner);
-                    _navigateByRole(context.read<AuthProvider>());
+                    context
+                        .read<AuthProvider>()
+                        .setDevUser(DevUsers.businessOwner);
+                    _goToAuthGate();
                   },
                 ),
                 _DevLoginButton(
@@ -136,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: Colors.red,
                   onTap: () {
                     context.read<AuthProvider>().setDevUser(DevUsers.admin);
-                    _navigateByRole(context.read<AuthProvider>());
+                    _goToAuthGate();
                   },
                 ),
               ],
@@ -167,7 +164,10 @@ class _DevLoginButton extends StatelessWidget {
         width: double.infinity,
         child: OutlinedButton(
           onPressed: onTap,
-          style: OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color)),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: color,
+            side: BorderSide(color: color),
+          ),
           child: Text(label),
         ),
       ),

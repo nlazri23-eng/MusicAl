@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class LoyaltyManageScreen extends StatelessWidget {
   const LoyaltyManageScreen({super.key});
@@ -7,6 +8,7 @@ class LoyaltyManageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Loyalty Program')),
+      drawer: const MainNavigationDrawer(),
       body: const _LoyaltyManageBody(),
     );
   }
@@ -18,11 +20,11 @@ class _LoyaltyManageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // TODO: connect to LoyaltyService via provider
-    return DefaultTabController(
+    return const DefaultTabController(
       length: 2,
       child: Column(
         children: [
-          const TabBar(
+          TabBar(
             tabs: [
               Tab(text: 'Program Settings'),
               Tab(text: 'Members'),
@@ -31,8 +33,8 @@ class _LoyaltyManageBody extends StatelessWidget {
           Expanded(
             child: TabBarView(
               children: [
-                const Center(child: Text('Configure point rules & reward levels')),
-                const Center(child: Text('Member list and point balances')),
+                Center(child: Text('Configure point rules & reward levels')),
+                Center(child: Text('Member list and point balances')),
               ],
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class EventRoomScreen extends StatelessWidget {
   const EventRoomScreen({super.key});
@@ -11,6 +12,7 @@ class EventRoomScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(eventTitle)),
+      drawer: const MainNavigationDrawer(),
       body: const _EventRoomBody(),
     );
   }
@@ -21,11 +23,11 @@ class _EventRoomBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
+    return const DefaultTabController(
       length: 4,
       child: Column(
         children: [
-          const TabBar(
+          TabBar(
             isScrollable: true,
             tabs: [
               Tab(text: 'Queue'),
@@ -37,10 +39,10 @@ class _EventRoomBody extends StatelessWidget {
           Expanded(
             child: TabBarView(
               children: [
-                const Center(child: Text('Music Queue')),
-                const Center(child: Text('Event Schedule')),
-                const Center(child: Text('Live Polls')),
-                const Center(child: Text('Announcements')),
+                Center(child: Text('Music Queue')),
+                Center(child: Text('Event Schedule')),
+                Center(child: Text('Live Polls')),
+                Center(child: Text('Announcements')),
               ],
             ),
           ),

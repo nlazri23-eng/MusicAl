@@ -32,16 +32,12 @@ class MusicService {
     await _musicRepository.addToQueue(roomId, entry);
   }
 
-  Future<void> vote({
+  Future<bool> vote({
     required String roomId,
     required String entryId,
     required String voterId,
   }) async {
-    final queue = await _musicRepository.getQueue(roomId);
-    if (queue == null) return;
-    final entry = queue.upcoming.firstWhere((e) => e.entryId == entryId);
-    entry.voteCount++;
-    await _musicRepository.updateEntry(roomId, entry);
+    return _musicRepository.incrementVote(roomId, entryId, voterId);
   }
 
   Future<void> approveEntry(String roomId, String entryId) async {

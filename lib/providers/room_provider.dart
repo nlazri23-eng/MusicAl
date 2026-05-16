@@ -67,6 +67,52 @@ class RoomProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> createVenueRoomAuto({
+    required String name,
+    required String ownerId,
+    required VenueMode mode,
+  }) async {
+    await createVenueRoom(
+      roomId: _newId('room'),
+      name: name,
+      ownerId: ownerId,
+      roomCode: _newCode(),
+      mode: mode,
+    );
+  }
+
+  Future<void> createEventRoomAuto({
+    required String name,
+    required String ownerId,
+    required String eventTitle,
+    String? description,
+    required DateTime startTime,
+    required DateTime endTime,
+    double? ticketPrice,
+    int? maxCapacity,
+  }) async {
+    _setLoading(true);
+    try {
+      _currentRoom = await _roomService.createEventRoom(
+        roomId: _newId('event'),
+        name: name,
+        ownerId: ownerId,
+        roomCode: _newCode(),
+        eventTitle: eventTitle,
+        description: description,
+        startTime: startTime,
+        endTime: endTime,
+        ticketPrice: ticketPrice,
+        maxCapacity: maxCapacity,
+      );
+      _error = null;
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   Future<void> closeRoom(String roomId) async {
     await _roomService.closeRoom(roomId);
     notifyListeners();
@@ -82,5 +128,15 @@ class RoomProvider extends ChangeNotifier {
   void _setLoading(bool value) {
     _loading = value;
     notifyListeners();
+  }
+
+  String _newId(String prefix) {
+    final stamp = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    return '${prefix}_$stamp';
+  }
+
+  String _newCode() {
+    final stamp = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    return stamp.substring(stamp.length - 6).toUpperCase();
   }
 }

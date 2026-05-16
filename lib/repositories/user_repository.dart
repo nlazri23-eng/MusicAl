@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../models/enums.dart';
 import '../models/user.dart';
 
 class UserRepository {
@@ -12,7 +13,7 @@ class UserRepository {
   Future<RegisteredUser?> getUserById(String userId) async {
     final doc = await _users.doc(userId).get();
     if (!doc.exists) return null;
-    return RegisteredUser.fromJson(doc.data() as Map<String, dynamic>);
+    return _userFromJson(doc.data() as Map<String, dynamic>);
   }
 
   Future<void> createUser(RegisteredUser user) async {
@@ -30,14 +31,27 @@ class UserRepository {
   Future<List<RegisteredUser>> getAllUsers() async {
     final snapshot = await _users.get();
     return snapshot.docs
-        .map((d) => RegisteredUser.fromJson(d.data() as Map<String, dynamic>))
+        .map((d) => _userFromJson(d.data() as Map<String, dynamic>))
         .toList();
   }
 
   Stream<RegisteredUser?> watchUser(String userId) {
     return _users.doc(userId).snapshots().map((doc) {
       if (!doc.exists) return null;
-      return RegisteredUser.fromJson(doc.data() as Map<String, dynamic>);
+      return _userFromJson(doc.data() as Map<String, dynamic>);
     });
+  }
+
+  RegisteredUser _userFromJson(Map<String, dynamic> json) {
+    final role = UserRole.values.byName(
+      json['role'] as String? ?? UserRole.registeredUser.name,
+    );
+
+    return switch (role) {
+      UserRole.platformAdmin => PlatformAdmin.fromJson(json),
+      UserRole.businessOwner => BusinessOwner.fromJson(json),
+      UserRole.eventOrganizer => EventOrganizer.fromJson(json),
+      UserRole.registeredUser || UserRole.guest => RegisteredUser.fromJson(json),
+    };
   }
 }

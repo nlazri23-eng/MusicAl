@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../config/routes.dart';
+import '../../models/enums.dart';
 import '../../providers/auth_provider.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -17,6 +18,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  UserRole _selectedRole = UserRole.registeredUser;
 
   @override
   void dispose() {
@@ -38,6 +40,7 @@ class _SignupScreenState extends State<SignupScreen> {
       fullName: _fullNameController.text.trim(),
       phone: _phoneController.text.trim(),
       username: _usernameController.text.trim(),
+      role: _selectedRole,
     );
 
     if (!mounted) return;
@@ -50,7 +53,11 @@ class _SignupScreenState extends State<SignupScreen> {
     }
 
     // Account created — send to join room (registered user default)
-    Navigator.pushReplacementNamed(context, AppRoutes.joinRoom);
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.authGate,
+      (_) => false,
+    );
   }
 
   @override
@@ -98,6 +105,31 @@ class _SignupScreenState extends State<SignupScreen> {
                 obscureText: true,
                 validator: (v) =>
                     v == null || v.length < 6 ? 'Min 6 characters' : null,
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<UserRole>(
+                value: _selectedRole,
+                decoration: const InputDecoration(labelText: 'Account Type'),
+                items: const [
+                  DropdownMenuItem(
+                    value: UserRole.registeredUser,
+                    child: Text('Listener / guest user'),
+                  ),
+                  DropdownMenuItem(
+                    value: UserRole.businessOwner,
+                    child: Text('Business owner'),
+                  ),
+                  DropdownMenuItem(
+                    value: UserRole.eventOrganizer,
+                    child: Text('Event organizer'),
+                  ),
+                ],
+                onChanged: loading
+                    ? null
+                    : (role) {
+                        if (role == null) return;
+                        setState(() => _selectedRole = role);
+                      },
               ),
               const SizedBox(height: 24),
               SizedBox(

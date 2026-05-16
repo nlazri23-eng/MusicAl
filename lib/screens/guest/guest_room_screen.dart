@@ -1,23 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../models/music_queue.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/music_service.dart';
+import '../../services/spotify_auth_service.dart';
 import '../../widgets/gradient_button.dart';
+import '../../widgets/song_suggestion_sheet.dart';
 
 // ---------------------------------------------------------------------------
 // Local data models
 // ---------------------------------------------------------------------------
-
-class _SongData {
-  _SongData({
-    required this.title,
-    required this.artist,
-    required this.votes,
-    required this.albumColor,
-  });
-
-  final String title;
-  final String artist;
-  int votes;
-  final Color albumColor;
-}
 
 class _PromoData {
   const _PromoData({
@@ -46,15 +39,8 @@ class GuestRoomScreen extends StatefulWidget {
 
 class _GuestRoomScreenState extends State<GuestRoomScreen> {
   int _selectedTab = 0; // 0 = Queue, 1 = Promos, 2 = Connect
-  int _votedSongIndex = -1;
-
-  final List<_SongData> _queue = [
-    _SongData(title: 'Levitating', artist: 'Dua Lipa', votes: 18, albumColor: const Color(0xFF4A90D9)),
-    _SongData(title: 'Stay', artist: 'The Kid LAROI & Justin Bieber', votes: 15, albumColor: const Color(0xFF6A4C9C)),
-    _SongData(title: 'Passionfruit', artist: 'Drake', votes: 12, albumColor: const Color(0xFF2E7D32)),
-    _SongData(title: 'Peaches', artist: 'Justin Bieber', votes: 9, albumColor: const Color(0xFFE57373)),
-    _SongData(title: 'Good 4 U', artist: 'Olivia Rodrigo', votes: 7, albumColor: const Color(0xFFEC407A)),
-  ];
+  late final String _guestVoterId =
+      'guest_${DateTime.now().microsecondsSinceEpoch}';
 
   static const List<_PromoData> _promos = [
     _PromoData(
@@ -78,19 +64,6 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
   ];
 
   // Voting: single-vote system — moving a vote un-votes the old selection.
-  void _vote(int index) {
-    setState(() {
-      if (_votedSongIndex == index) {
-        _queue[index].votes--;
-        _votedSongIndex = -1;
-      } else {
-        if (_votedSongIndex != -1) _queue[_votedSongIndex].votes--;
-        _queue[index].votes++;
-        _votedSongIndex = index;
-      }
-    });
-  }
-
   void _showReviewSheet() {
     showModalBottomSheet(
       context: context,
@@ -106,14 +79,22 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
   @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    final roomId = args?['roomId'] as String?;
     final roomCode = (args?['roomCode'] as String? ?? 'BEAN42').toUpperCase();
+    final roomName = args?['roomName'] as String? ?? 'Room';
+
+    if (roomId == null || roomId.isEmpty) {
+      return const Scaffold(
+        body: Center(child: Text('Room not found.')),
+      );
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF2F2F7),
       body: SafeArea(
         child: Column(
           children: [
-            _Header(roomCode: roomCode),
+            _Header(roomCode: roomCode, roomName: roomName),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -125,7 +106,7 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
                     const SizedBox(height: 16),
                     _buildTabBar(),
                     const SizedBox(height: 16),
-                    if (_selectedTab == 0) _buildQueueTab(),
+                    if (_selectedTab == 0) _buildQueueTab(roomId),
                     if (_selectedTab == 1) _buildPromosTab(),
                     if (_selectedTab == 2) _buildConnectTab(),
                     const SizedBox(height: 24),
@@ -271,13 +252,15 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
 
   // ---- Queue tab ---------------------------------------------------------
 
-  Widget _buildQueueTab() {
+  Widget _buildQueueTab(String roomId) {
+    final musicService = context.read<MusicService>();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GradientButton(
           label: 'Suggest a Song',
-          onPressed: () {},
+          onPressed: () => _showSuggestSongSheet(roomId),
           icon: const Icon(Icons.add, color: Colors.white, size: 18),
         ),
         const SizedBox(height: 20),
@@ -291,14 +274,108 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        ...List.generate(_queue.length, (i) => _SongRow(
-              rank: i + 1,
-              song: _queue[i],
-              voted: _votedSongIndex == i,
-              onVote: () => _vote(i),
-            )),
+        StreamBuilder<List<QueueEntry>>(
+          stream: musicService.watchQueue(roomId),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Padding(
+                padding: EdgeInsets.only(top: 24),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+
+            if (snapshot.hasError) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  snapshot.error.toString(),
+                  style: const TextStyle(color: Colors.red),
+                ),
+              );
+            }
+
+            final queue = (snapshot.data ?? [])
+                .where(
+                  (entry) =>
+                      entry.status != QueueEntryStatus.rejected &&
+                      entry.status != QueueEntryStatus.played,
+                )
+                .toList();
+            if (queue.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.only(top: 24),
+                child: Center(child: Text('No songs suggested yet.')),
+              );
+            }
+
+            return Column(
+              children: List.generate(queue.length, (i) {
+                final entry = queue[i];
+                final voterId = _currentVoterId();
+                final voted = entry.voterIds.contains(voterId);
+                return _SongRow(
+                  rank: i + 1,
+                  entry: entry,
+                  voted: voted,
+                  onVote:
+                      voted ? null : () => _vote(roomId, entry.entryId, voterId),
+                );
+              }),
+            );
+          },
+        ),
       ],
     );
+  }
+
+  String _currentVoterId() {
+    final user = context.read<AuthProvider>().currentUser;
+    return user?.userId ?? _guestVoterId;
+  }
+
+  Future<void> _vote(String roomId, String entryId, String voterId) async {
+    try {
+      final didVote = await context.read<MusicService>().vote(
+            roomId: roomId,
+            entryId: entryId,
+            voterId: voterId,
+          );
+      if (!didVote && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('You already voted for this song.')),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+      );
+    }
+  }
+
+  Future<void> _showSuggestSongSheet(String roomId) async {
+    final song = await showSongSuggestionSheet(
+      context,
+      spotifyRole: SpotifyUserRole.guest,
+    );
+
+    if (!mounted || song == null) return;
+
+    final user = context.read<AuthProvider>().currentUser;
+
+    try {
+      await context.read<MusicService>().suggestSong(
+            roomId: roomId,
+            song: song,
+            suggestedBy: user?.userId ?? 'guest',
+            allowExplicit: true,
+          );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+      );
+    }
   }
 
   // ---- Promos tab --------------------------------------------------------
@@ -375,8 +452,9 @@ class _GuestRoomScreenState extends State<GuestRoomScreen> {
 // ---------------------------------------------------------------------------
 
 class _Header extends StatelessWidget {
-  const _Header({required this.roomCode});
+  const _Header({required this.roomCode, required this.roomName});
   final String roomCode;
+  final String roomName;
 
   @override
   Widget build(BuildContext context) {
@@ -425,9 +503,9 @@ class _Header extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const Text(
-                      'The Cozy Bean',
-                      style: TextStyle(
+                    Text(
+                      roomName,
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1A1A1A),
@@ -484,15 +562,15 @@ class _Header extends StatelessWidget {
 class _SongRow extends StatelessWidget {
   const _SongRow({
     required this.rank,
-    required this.song,
+    required this.entry,
     required this.voted,
     required this.onVote,
   });
 
   final int rank;
-  final _SongData song;
+  final QueueEntry entry;
   final bool voted;
-  final VoidCallback onVote;
+  final VoidCallback? onVote;
 
   @override
   Widget build(BuildContext context) {
@@ -522,7 +600,7 @@ class _SongRow extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: song.albumColor,
+                color: const Color(0xFFE26E80),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(Icons.music_note, color: Colors.white54, size: 22),
@@ -533,7 +611,7 @@ class _SongRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    song.title,
+                    entry.song.title,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -542,7 +620,7 @@ class _SongRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    song.artist,
+                    entry.song.artist,
                     style: const TextStyle(fontSize: 12, color: Color(0xFF9E9E9E)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -561,7 +639,7 @@ class _SongRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    '${song.votes}',
+                    '${entry.voteCount}',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -7,6 +8,7 @@ class AnalyticsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics')),
+      drawer: const MainNavigationDrawer(),
       body: const _AnalyticsBody(),
     );
   }

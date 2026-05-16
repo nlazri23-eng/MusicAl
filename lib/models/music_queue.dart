@@ -6,6 +6,7 @@ class QueueEntry {
   final String entryId;
   final Song song;
   int voteCount;
+  final List<String> voterIds;
   final String suggestedBy;
   final DateTime addedAt;
   QueueEntryStatus status;
@@ -14,6 +15,7 @@ class QueueEntry {
     required this.entryId,
     required this.song,
     this.voteCount = 0,
+    this.voterIds = const [],
     required this.suggestedBy,
     required this.addedAt,
     this.status = QueueEntryStatus.pending,
@@ -26,6 +28,7 @@ class QueueEntry {
         'entryId': entryId,
         'song': song.toJson(),
         'voteCount': voteCount,
+        'voterIds': voterIds,
         'suggestedBy': suggestedBy,
         'addedAt': addedAt.toIso8601String(),
         'status': status.name,
@@ -35,6 +38,7 @@ class QueueEntry {
         entryId: json['entryId'] as String,
         song: Song.fromJson(json['song'] as Map<String, dynamic>),
         voteCount: json['voteCount'] as int? ?? 0,
+        voterIds: List<String>.from(json['voterIds'] ?? []),
         suggestedBy: json['suggestedBy'] as String,
         addedAt: DateTime.parse(json['addedAt'] as String),
         status: QueueEntryStatus.values.byName(

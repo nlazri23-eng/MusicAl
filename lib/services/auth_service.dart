@@ -28,13 +28,33 @@ class AuthService {
       email: email,
       password: password,
     );
-    final user = RegisteredUser(
-      userId: credential.user!.uid,
-      fullName: fullName,
-      email: email,
-      phone: phone,
-      username: username,
-    );
+    final uid = credential.user!.uid;
+    final user = switch (role) {
+      UserRole.businessOwner => BusinessOwner(
+          userId: uid,
+          fullName: fullName,
+          email: email,
+          phone: phone,
+          username: username,
+          businessId: uid,
+        ),
+      UserRole.eventOrganizer => EventOrganizer(
+          userId: uid,
+          fullName: fullName,
+          email: email,
+          phone: phone,
+          username: username,
+          organizationName: fullName,
+        ),
+      UserRole.platformAdmin || UserRole.guest || UserRole.registeredUser =>
+        RegisteredUser(
+          userId: uid,
+          fullName: fullName,
+          email: email,
+          phone: phone,
+          username: username,
+        ),
+    };
     await _userRepository.createUser(user);
     return user;
   }

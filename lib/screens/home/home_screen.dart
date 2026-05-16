@@ -1,19 +1,64 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../config/routes.dart';
+import '../../models/enums.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/gradient_button.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<AuthProvider>().currentUser;
+    final role = user?.role;
+    final isSignedIn = user != null;
+    final canHostEvent =
+        role == UserRole.eventOrganizer || role == UserRole.platformAdmin;
+    final canCreateRoom =
+        role == UserRole.businessOwner || role == UserRole.platformAdmin;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF2F2F7),
+      drawer: const MainNavigationDrawer(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: [
+              Row(
+                children: [
+                  Builder(
+                    builder: (context) {
+                      return IconButton(
+                        icon: const Icon(Icons.menu),
+                        tooltip: 'Menu',
+                        onPressed: () => Scaffold.of(context).openDrawer(),
+                      );
+                    },
+                  ),
+                  const Spacer(),
+                  if (isSignedIn)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.account_circle_outlined, size: 18),
+                        const SizedBox(width: 6),
+                        Text(
+                          user.username,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    )
+                  else
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.pushNamed(context, AppRoutes.login),
+                      child: const Text('Sign in'),
+                    ),
+                ],
+              ),
               const SizedBox(height: 48),
               // Logo placeholder
               Container(
@@ -52,28 +97,43 @@ class HomeScreen extends StatelessWidget {
                 subtitle: 'Scan. Vote. Vibe.',
                 onTap: () => Navigator.pushNamed(context, AppRoutes.joinRoom),
               ),
-              const SizedBox(height: 14),
-              const _ActionCard(
-                iconBackgroundColor: Color(0xFF2B2B2B),
-                icon: Icon(Icons.celebration_rounded, color: Colors.white, size: 26),
-                title: 'Host an event',
-                subtitle: 'Your party, your playlist.',
-                onTap: null,
-              ),
-              const SizedBox(height: 14),
-              const _ActionCard(
-                iconBackgroundColor: Color(0xFFFCE8EB),
-                icon: Icon(Icons.storefront_rounded, color: Color(0xFFE26E80), size: 26),
-                title: 'Create a room',
-                subtitle: 'Let your crowd take the stage.',
-                onTap: null,
-              ),
+              if (canHostEvent) ...[
+                const SizedBox(height: 14),
+                _ActionCard(
+                  iconBackgroundColor: const Color(0xFF2B2B2B),
+                  icon: const Icon(
+                    Icons.celebration_rounded,
+                    color: Colors.white,
+                    size: 26,
+                  ),
+                  title: 'Host an event',
+                  subtitle: 'Your party, your playlist.',
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.eventCreate),
+                ),
+              ],
+              if (canCreateRoom) ...[
+                const SizedBox(height: 14),
+                _ActionCard(
+                  iconBackgroundColor: const Color(0xFFFCE8EB),
+                  icon: const Icon(
+                    Icons.storefront_rounded,
+                    color: Color(0xFFE26E80),
+                    size: 26,
+                  ),
+                  title: 'Create a room',
+                  subtitle: 'Let your crowd take the stage.',
+                  onTap: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.createRoom,
+                  ),
+                ),
+              ],
               const Spacer(),
               // Browse nearby venues button
-              GradientButton(
+              const GradientButton(
                 label: 'Browse nearby venues',
                 onPressed: null,
-                icon: const Icon(Icons.location_on_outlined, color: Colors.white, size: 18),
+                icon: Icon(Icons.location_on_outlined, color: Colors.white, size: 18),
               ),
               const SizedBox(height: 32),
             ],

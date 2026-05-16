@@ -15,6 +15,9 @@ import 'repositories/payment_repository.dart';
 import 'services/auth_service.dart';
 import 'services/room_service.dart';
 import 'services/loyalty_service.dart';
+import 'services/music_service.dart';
+import 'services/spotify_auth_service.dart';
+import 'services/spotify_search_service.dart';
 
 import 'providers/auth_provider.dart';
 import 'providers/room_provider.dart';
@@ -33,11 +36,17 @@ class CrowDJApp extends StatelessWidget {
     final roomRepo = RoomRepository();
     final businessRepo = BusinessRepository();
     final loyaltyRepo = LoyaltyRepository();
+    final musicRepo = MusicRepository();
 
     // Services
     final authService = AuthService(userRepository: userRepo);
     final roomService = RoomService(roomRepository: roomRepo);
     final loyaltyService = LoyaltyService(loyaltyRepository: loyaltyRepo);
+    final musicService = MusicService(musicRepository: musicRepo);
+    final spotifyAuthService = SpotifyAuthService();
+    final spotifySearchService = SpotifySearchService(
+      authService: spotifyAuthService,
+    );
 
     return MultiProvider(
       providers: [
@@ -57,7 +66,10 @@ class CrowDJApp extends StatelessWidget {
           create: (_) => LoyaltyProvider(loyaltyService: loyaltyService),
         ),
         // Expose repositories directly for screens that need them without a provider
-        Provider.value(value: MusicRepository()),
+        Provider.value(value: musicRepo),
+        Provider.value(value: musicService),
+        Provider.value(value: spotifyAuthService),
+        Provider.value(value: spotifySearchService),
         Provider.value(value: PromotionRepository()),
         Provider.value(value: PaymentRepository()),
       ],
@@ -67,7 +79,7 @@ class CrowDJApp extends StatelessWidget {
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.light,
-        initialRoute: AppRoutes.home,
+        initialRoute: AppRoutes.authGate,
         routes: AppRoutes.routes,
         // Fallback for unknown routes
         onUnknownRoute: (_) => MaterialPageRoute(

@@ -4,6 +4,7 @@ class SpotifyConfig {
   /// Register your app at https://developer.spotify.com and paste the Client ID here.
   /// No Client Secret is needed — we use PKCE (safe for mobile).
   static const clientId = 'YOUR_SPOTIFY_CLIENT_ID';
+  static const isConfigured = clientId != 'YOUR_SPOTIFY_CLIENT_ID';
 
   /// Must match exactly what you register in the Spotify Developer Dashboard.
   static const redirectUri = 'crowdj://spotify-callback';

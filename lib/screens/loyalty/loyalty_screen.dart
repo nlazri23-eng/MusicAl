@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class LoyaltyScreen extends StatelessWidget {
   const LoyaltyScreen({super.key});
@@ -7,6 +8,7 @@ class LoyaltyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('My Loyalty')),
+      drawer: const MainNavigationDrawer(),
       body: const _LoyaltyBody(),
     );
   }

@@ -35,6 +35,25 @@ class MusicRepository {
     await _queueFor(roomId).doc(entry.entryId).update(entry.toJson());
   }
 
+  Future<bool> incrementVote(String roomId, String entryId, String voterId) async {
+    final entryRef = _queueFor(roomId).doc(entryId);
+
+    return _db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(entryRef);
+      if (!snapshot.exists) return false;
+
+      final data = snapshot.data() as Map<String, dynamic>;
+      final voterIds = List<String>.from(data['voterIds'] ?? []);
+      if (voterIds.contains(voterId)) return false;
+
+      transaction.update(entryRef, {
+        'voteCount': FieldValue.increment(1),
+        'voterIds': FieldValue.arrayUnion([voterId]),
+      });
+      return true;
+    });
+  }
+
   Stream<List<QueueEntry>> watchQueue(String roomId) {
     return _queueFor(roomId)
         .orderBy('voteCount', descending: true)

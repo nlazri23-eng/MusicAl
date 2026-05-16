@@ -18,6 +18,7 @@ class Room {
   });
 
   Map<String, dynamic> toJson() => {
+        'roomType': 'room',
         'roomId': roomId,
         'name': name,
         'ownerId': ownerId,
@@ -76,6 +77,7 @@ class VenueRoom extends Room {
   @override
   Map<String, dynamic> toJson() => {
         ...super.toJson(),
+        'roomType': 'venue',
         'mode': mode.name,
         'vibe': vibe,
         'allowExplicit': allowExplicit,
@@ -134,6 +136,7 @@ class EventRoom extends Room {
   @override
   Map<String, dynamic> toJson() => {
         ...super.toJson(),
+        'roomType': 'event',
         'eventTitle': eventTitle,
         'description': description,
         'startTime': startTime.toIso8601String(),

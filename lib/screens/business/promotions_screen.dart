@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class PromotionsScreen extends StatelessWidget {
   const PromotionsScreen({super.key});
@@ -7,6 +8,7 @@ class PromotionsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Promotions')),
+      drawer: const MainNavigationDrawer(),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           // TODO: show create promotion dialog/sheet

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class AdminPanelScreen extends StatelessWidget {
   const AdminPanelScreen({super.key});
@@ -7,6 +8,7 @@ class AdminPanelScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Admin Panel')),
+      drawer: const MainNavigationDrawer(),
       body: const _AdminPanelBody(),
     );
   }
@@ -17,10 +19,10 @@ class _AdminPanelBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
+    return const DefaultTabController(
       length: 4,
       child: Column(
-        children: const [
+        children: [
           TabBar(
             isScrollable: true,
             tabs: [

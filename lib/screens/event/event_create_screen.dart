@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../config/routes.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/room_provider.dart';
+import '../../widgets/main_navigation_drawer.dart';
 
 class EventCreateScreen extends StatefulWidget {
   const EventCreateScreen({super.key});
@@ -53,7 +58,52 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
     }
     setState(() => _loading = true);
     try {
-      // TODO: call RoomService.createEventRoom via RoomProvider
+      final user = context.read<AuthProvider>().currentUser;
+      if (user == null) {
+        throw Exception('You must be signed in to create an event.');
+      }
+
+      final priceText = _priceController.text.trim();
+      final capacityText = _capacityController.text.trim();
+      final roomProvider = context.read<RoomProvider>();
+
+      await roomProvider.createEventRoomAuto(
+        name: _titleController.text.trim(),
+        ownerId: user.userId,
+        eventTitle: _titleController.text.trim(),
+        description: _descController.text.trim().isEmpty
+            ? null
+            : _descController.text.trim(),
+        startTime: _startTime!,
+        endTime: _endTime!,
+        ticketPrice: priceText.isEmpty ? null : double.tryParse(priceText),
+        maxCapacity: capacityText.isEmpty ? null : int.tryParse(capacityText),
+      );
+
+      if (!mounted) return;
+      if (roomProvider.error != null) {
+        throw Exception(roomProvider.error);
+      }
+
+      final room = roomProvider.currentRoom;
+      if (room == null) {
+        throw Exception('Event room was not created.');
+      }
+
+      Navigator.pushReplacementNamed(
+        context,
+        AppRoutes.eventRoom,
+        arguments: {
+          'roomId': room.roomId,
+          'roomCode': room.roomCode,
+          'eventTitle': _titleController.text.trim(),
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -63,6 +113,7 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Create Event')),
+      drawer: const MainNavigationDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(
