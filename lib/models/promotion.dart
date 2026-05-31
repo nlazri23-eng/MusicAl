@@ -1,3 +1,4 @@
+
 class Promotion {
   final String promoId;
   final String businessId;
